@@ -434,7 +434,7 @@ async function openUserManagement(){
  $('assignCustomer').onchange=()=>renderAssignablePOs();$('assignProjectForm').onsubmit=async e=>{e.preventDefault();const supervisorId=$('assignSupervisor').value;const selected=[...document.querySelectorAll('#assignPOChoices input[name=project_po_ids]:checked')].map(x=>x.value);if(!supervisorId||!selected.length){toast('Pilih Supervisor dan minimal satu PO.');return}try{const rows=selected.map(id=>({project_po_id:id,supervisor_id:supervisorId,assigned_by:currentUser.id}));const {error}=await supabaseClient.from('project_po_assignments').upsert(rows,{onConflict:'project_po_id,supervisor_id'});if(error)throw error;toast('PO berhasil ditugaskan.');await loadManagedUsers()}catch(err){toast('Gagal menugaskan PO: '+(err.message||err))}};
  await loadManagedUsers();
 }
-function renderAssignablePOs(){const box=$('assignPOChoices');if(!box)return;const customer=$('assignCustomer')?.value||'';const rows=window.__managedPOs||[];const list=rows.filter(x=>x.customer_name===customer);box.innerHTML=list.length?list.map(x=>`<label style="display:flex;align-items:center;gap:9px;padding:8px 4px;border-bottom:1px solid var(--line)"><input type="checkbox" name="project_po_ids" value="${esc(x.id)}"><span><b>${esc(x.po_number)}</b><span class="muted"> · ${esc(x.project_name||'')}</span></span></label>`).join(''):'<div class="empty">Belum ada PO disetujui untuk Customer ini.</div>'}
+function renderAssignablePOs(){const box=$('assignPOChoices');if(!box)return;const customer=$('assignCustomer')?.value||'';const rows=window.__managedPOs||[];const list=rows.filter(x=>x.customer_name===customer);box.innerHTML=list.length?list.map(x=>`<label style="display:flex;align-items:center;gap:9px;padding:8px 4px;border-bottom:1px solid var(--line)"><input type="checkbox" name="project_po_ids" value="${esc(x.id)}"><span><b>${esc(x.po_number)}</b><span class="muted"> · ${esc(x.project_name||'')}</span></span></label>`).join(''):'<div class="empty">Customer ini belum memiliki nomor PO. Data Customer tetap ditampilkan, tetapi penugasan Supervisor menunggu nomor PO tersedia.</div>'}
 async function loadManagedUsers(){
  const list=$('managedUsersList');if(!list)return;list.textContent='Memuat…';
  try{
@@ -443,10 +443,13 @@ async function loadManagedUsers(){
   const users=usersData||[],supervisorIds=users.filter(u=>u.role==='supervisor').map(u=>u.user_id);
   const {data:assignments,error:assignError}=await supabaseClient.from('project_po_assignments').select('project_po_id,supervisor_id,created_at').in('supervisor_id',supervisorIds.length?supervisorIds:['00000000-0000-0000-0000-000000000000']);
   if(assignError)throw assignError;
-  // Sinkronkan PO yang sudah disetujui dari workspace utama ke tabel PO terstruktur.
+  // Sinkronkan SEMUA Customer dari proyek, lalu seluruh PO yang disetujui
+  // dan nomor PO lama di data proyek. Jangan jadikan PO lama sekadar fallback global.
+  const projectById=new Map((db.projects||[]).map(p=>[String(p.id),p]));
   const poRows=[];
-  (db.quotes||[]).filter(q=>String(q.status||'').trim().toLowerCase()==='disetujui'&&q.projectId&&(q.poNumber||q.number)).forEach(q=>{const p=project(q.projectId);if(!p)return;poRows.push({project_id:String(p.id),customer_name:customerName(p),po_number:String(q.poNumber||q.number),active:true})});
-  if(!poRows.length){(db.projects||[]).filter(p=>p.poNumber).forEach(p=>poRows.push({project_id:String(p.id),customer_name:customerName(p),po_number:String(p.poNumber),active:true}))}
+  (db.quotes||[]).filter(q=>String(q.status||'').trim().toLowerCase()==='disetujui'&&q.projectId&&(q.poNumber||q.number)).forEach(q=>{const p=projectById.get(String(q.projectId));if(!p)return;poRows.push({project_id:String(p.id),customer_name:customerName(p),po_number:String(q.poNumber||q.number).trim(),active:true})});
+  // Sertakan PO pada data proyek untuk setiap proyek, walaupun proyek lain sudah punya PO disetujui.
+  (db.projects||[]).filter(p=>p.poNumber&&String(p.poNumber).trim()).forEach(p=>poRows.push({project_id:String(p.id),customer_name:customerName(p),po_number:String(p.poNumber).trim(),active:true}));
   if(poRows.length){const uniquePOs=[...new Map(poRows.map(x=>[x.project_id+'\u0000'+x.po_number,x])).values()];const {error}=await supabaseClient.from('field_project_pos').upsert(uniquePOs,{onConflict:'project_id,po_number',ignoreDuplicates:false});if(error)throw error}
   const {data:posData,error:posError}=await supabaseClient.from('field_project_pos').select('id,project_id,customer_name,po_number,active').eq('active',true).order('customer_name').order('po_number');
   if(posError)throw posError;
@@ -454,7 +457,8 @@ async function loadManagedUsers(){
   const pos=(posData||[]).map(x=>({...x,project_name:projectsMap.get(String(x.project_id))||''}));window.__managedPOs=pos;
   list.innerHTML=users.length?`<div class="table-wrap"><table><thead><tr><th>Nama</th><th>Username</th><th>Hak akses</th><th>Status</th></tr></thead><tbody>${users.map(u=>`<tr><td>${esc(u.full_name||'—')}</td><td>${esc(u.username||'—')}</td><td>${u.role==='atasan'?'Atasan':'Supervisor'}</td><td>${u.must_change_password?'Wajib ganti password':'Aktif'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Belum ada akun Atasan atau Supervisor.</div>';
   $('assignSupervisor').innerHTML='<option value="">Pilih supervisor</option>'+users.filter(u=>u.role==='supervisor').map(u=>`<option value="${u.user_id}">${esc(u.full_name||u.username)} (${esc(u.username||'')})</option>`).join('');
-  const customers=[...new Set(pos.map(x=>x.customer_name))].sort((a,b)=>a.localeCompare(b,'id'));
+  // Customer diambil dari seluruh proyek aktif, bukan hanya proyek yang sudah punya PO.
+  const customers=[...new Set([...(db.projects||[]).map(p=>customerName(p)),...pos.map(x=>x.customer_name)].filter(Boolean))].sort((a,b)=>a.localeCompare(b,'id'));
   $('assignCustomer').innerHTML='<option value="">Pilih Customer</option>'+customers.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');renderAssignablePOs();
   const userNames=new Map(users.map(u=>[u.user_id,u.full_name||u.username])),poMap=new Map(pos.map(p=>[p.id,p]));
   $('managedAssignments').innerHTML=(assignments||[]).length?`<div class="table-wrap"><table><thead><tr><th>Supervisor</th><th>Customer</th><th>PO / Proyek</th><th>Aksi</th></tr></thead><tbody>${assignments.map(a=>{const p=poMap.get(a.project_po_id);return `<tr><td>${esc(userNames.get(a.supervisor_id)||'Akun lain')}</td><td>${esc(p?.customer_name||'PO tidak ditemukan')}</td><td><b>${esc(p?.po_number||a.project_po_id)}</b><div class="muted">${esc(p?.project_name||'')}</div></td><td><button class="btn danger small" data-unassign-po="${esc(a.project_po_id)}" data-unassign-user="${esc(a.supervisor_id)}">Hapus</button></td></tr>`}).join('')}</tbody></table></div>`:'<div class="empty">Belum ada penugasan PO.</div>';
