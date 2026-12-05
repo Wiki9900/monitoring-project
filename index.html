@@ -437,13 +437,24 @@ async function openUserManagement(){
 async function loadManagedUsers(){
  const list=$('managedUsersList');if(!list)return;list.textContent='Memuat…';
  try{
-  const [usersRes,projectsRes,assignRes]=await Promise.all([
-   supabaseClient.from('user_profiles').select('user_id,username,full_name,role,must_change_password').eq('workspace_owner_id',currentUser.id).in('role',['atasan','supervisor']).order('created_at',{ascending:true}),
+  // Muat profil terlebih dahulu; daftar supervisor diperlukan untuk query penugasan.
+  const {data:usersData,error:usersError}=await supabaseClient
+   .from('user_profiles')
+   .select('user_id,username,full_name,role,must_change_password')
+   .eq('workspace_owner_id',currentUser.id)
+   .in('role',['atasan','supervisor'])
+   .order('created_at',{ascending:true});
+  if(usersError)throw usersError;
+  const users=usersData||[];
+  const supervisorIds=users.filter(u=>u.role==='supervisor').map(u=>u.user_id);
+  const [projectsRes,assignRes]=await Promise.all([
    supabaseClient.from('field_projects').select('id,project_name,active').eq('active',true).order('project_name'),
-   (users.filter(u=>u.role==='supervisor').length?supabaseClient.from('project_assignments').select('project_id,supervisor_id,created_at').in('supervisor_id',users.filter(u=>u.role==='supervisor').map(u=>u.user_id)):Promise.resolve({data:[],error:null}))
+   supervisorIds.length
+    ?supabaseClient.from('project_assignments').select('project_id,supervisor_id,created_at').in('supervisor_id',supervisorIds)
+    :Promise.resolve({data:[],error:null})
   ]);
-  for(const r of [usersRes,projectsRes,assignRes])if(r.error)throw r.error;
-  const users=usersRes.data||[],projects=projectsRes.data||[],assignments=assignRes.data||[];
+  for(const r of [projectsRes,assignRes])if(r.error)throw r.error;
+  const projects=projectsRes.data||[],assignments=assignRes.data||[];
   list.innerHTML=users.length?`<div class="table-wrap"><table><thead><tr><th>Nama</th><th>Username</th><th>Hak akses</th><th>Status</th></tr></thead><tbody>${users.map(u=>`<tr><td>${esc(u.full_name||'—')}</td><td>${esc(u.username||'—')}</td><td>${u.role==='atasan'?'Atasan':'Supervisor'}</td><td>${u.must_change_password?'Wajib ganti password':'Aktif'}</td></tr>`).join('')}</tbody></table></div>`:'<div class="empty">Belum ada akun Atasan atau Supervisor.</div>';
   $('assignSupervisor').innerHTML='<option value="">Pilih supervisor</option>'+users.filter(u=>u.role==='supervisor').map(u=>`<option value="${u.user_id}">${esc(u.full_name||u.username)} (${esc(u.username||'')})</option>`).join('');
   $('assignProject').innerHTML='<option value="">Pilih proyek</option>'+projects.map(p=>`<option value="${esc(p.id)}">${esc(p.project_name)}</option>`).join('');
