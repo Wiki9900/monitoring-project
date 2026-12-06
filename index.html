@@ -284,6 +284,66 @@ main{min-width:0;padding:27px clamp(16px,3vw,38px) 44px}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style>body.atasan-readonly .edit-only,body.atasan-readonly [data-edit-only="true"]{display:none!important}body.atasan-readonly input:not([type="search"]),body.atasan-readonly select,body.atasan-readonly textarea{pointer-events:none;opacity:.75}body.atasan-readonly button:not(#logoutBtn):not([data-page]):not(.print-action){pointer-events:none;opacity:.55}#atasanReadonlyBanner{background:#fff7e6;border:1px solid #f1d08a;color:#805b12;padding:10px 14px;border-radius:9px;margin:10px 0}</style>
+
+<style id="supervisor-admin-shell-style">
+/* Supervisor menggunakan shell Admin yang sama; area terbatas tetap terlihat namun diburamkan. */
+body.supervisor-mode #supervisorPortal{display:none!important}
+body.supervisor-mode #app{visibility:visible!important}
+body.supervisor-mode #page-supervisor{display:none}
+body.supervisor-mode #page-supervisor.active{display:block}
+body.supervisor-mode #page-supervisor .spv-content{max-width:none;margin:0}
+body.supervisor-mode #page-supervisor .spv-top,
+body.supervisor-mode #page-supervisor .spv-side,
+body.supervisor-mode #page-supervisor .spv-nav,
+body.supervisor-mode #page-supervisor .spv-side-note{display:none!important}
+body.supervisor-mode #page-supervisor .spv-card,
+body.supervisor-mode #page-supervisor .spv-metric>div{background:var(--surface);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow,0 2px 8px #1725220d);color:var(--ink)}
+body.supervisor-mode #page-supervisor .spv-card h2{color:var(--ink)}
+body.supervisor-mode #page-supervisor .spv-muted,
+body.supervisor-mode #page-supervisor .spv-field label{color:var(--muted)}
+body.supervisor-mode #page-supervisor .spv-field input,
+body.supervisor-mode #page-supervisor .spv-field select,
+body.supervisor-mode #page-supervisor .spv-field textarea{background:var(--surface);color:var(--ink);border-color:var(--line)}
+body.supervisor-mode #page-supervisor .spv-page{display:block!important;margin-bottom:16px}
+body.supervisor-mode #page-supervisor .spv-page:not(#spvPage-home){display:block!important}
+body.supervisor-mode #page-supervisor .spv-page.active{display:block!important}
+body.supervisor-mode #page-supervisor .spv-photo{background:var(--surface);border-color:var(--line);color:var(--ink)}
+body.supervisor-mode #page-supervisor .spv-row{border-color:var(--line)}
+body.supervisor-mode #page-supervisor .spv-metric b{color:var(--ink)}
+body.supervisor-mode #nav button[data-page="planning"],
+body.supervisor-mode #nav button[data-page="invoices"],
+body.supervisor-mode #nav button[data-page="tamkur"]{filter:blur(2.5px);opacity:.55;position:relative;cursor:not-allowed}
+body.supervisor-mode #nav button[data-page="planning"]::after,
+body.supervisor-mode #nav button[data-page="invoices"]::after,
+body.supervisor-mode #nav button[data-page="tamkur"]::after{content:"🔒";filter:none;position:absolute;right:10px;top:50%;transform:translateY(-50%);font-size:12px}
+body.supervisor-mode #page-dashboard .ati-dashboard-metrics,
+body.supervisor-mode #page-dashboard .ati-payment-panel,
+body.supervisor-mode #page-dashboard .ati-active-projects,
+body.supervisor-mode #page-dashboard .ati-more-dashboard{filter:blur(4px);opacity:.5;pointer-events:none;user-select:none}
+body.supervisor-mode #page-projects,
+body.supervisor-mode #page-progress,
+body.supervisor-mode #page-schedule,
+body.supervisor-mode #page-documents,
+body.supervisor-mode #page-rfi{position:relative}
+body.supervisor-mode #page-projects #projectsTable td:nth-child(5),
+body.supervisor-mode #page-progress #progressTable td:nth-child(4),
+body.supervisor-mode #page-progress #progressTable td:nth-child(5){filter:blur(4px);user-select:none}
+body.supervisor-mode #page-projects #projectsTable td:nth-child(5)::after,
+body.supervisor-mode #page-progress #progressTable td:nth-child(4)::after{content:"Akses Admin";font-size:10px;color:var(--muted)}
+body.supervisor-mode #page-projects button:not([data-page]),
+body.supervisor-mode #page-progress button:not([data-page]),
+body.supervisor-mode #page-schedule button:not([data-page]),
+body.supervisor-mode #page-documents button:not([data-page]),
+body.supervisor-mode #page-rfi button:not([data-page]){pointer-events:none;opacity:.45}
+body.supervisor-mode .top-actions>button:not(#logoutBtn){display:none!important}
+body.supervisor-mode #page-supervisor .spv-actions button{pointer-events:auto;opacity:1}
+body.supervisor-mode #page-supervisor input,
+body.supervisor-mode #page-supervisor select,
+body.supervisor-mode #page-supervisor textarea{pointer-events:auto;opacity:1}
+body.supervisor-mode #page-supervisor .spv-card button{pointer-events:auto}
+.supervisor-lock-note{background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:10px 13px;margin-bottom:14px;font-size:12px;color:var(--muted)}
+</style>
+
 </head>
 <body data-page="dashboard">
 <div id="supervisorPortal" hidden class="spv-app">
@@ -315,6 +375,7 @@ main{min-width:0;padding:27px clamp(16px,3vw,38px) 44px}
  <button data-page="documents"><span class="ico">✎</span>Berita Acara</button>
  <button data-page="rfi"><span class="ico">❔</span>RFI / Request for Information</button>
  <button data-page="tamkur"><span class="ico">⇄</span>Kerja Tambah Kurang</button>
+ <button data-page="supervisor"><span class="ico">▧</span>Aktivitas Lapangan</button>
  </nav></div>
  <div class="sidebar-foot"><b>✦ Project Control Center</b>Pantau progres, biaya, dokumen, dan jadwal proyek MEP dalam satu ruang kerja.</div>
 </aside>
@@ -356,6 +417,9 @@ main{min-width:0;padding:27px clamp(16px,3vw,38px) 44px}
  <section class="page" id="page-rfi"><div class="toolbar"><select class="search" id="rfiProject"></select><button class="btn" onclick="openRFIModal()">＋ RFI Baru</button><button class="btn light" onclick="printRFIRegister()">Cetak Register RFI</button></div><div class="notice">Form Request for Information untuk koordinasi MEP: Electrical, Mechanical/HVAC, Plumbing, Fire Protection, dan koordinasi antar-disiplin. Catat referensi gambar/spesifikasi, pertanyaan, solusi usulan, dampak biaya/waktu, serta jawaban resmi.</div><div class="panel table-panel"><div class="table-wrap"><table><thead><tr><th>No. RFI</th><th>Tanggal</th><th>Proyek</th><th>Disiplin</th><th>Perihal</th><th>Jawaban dibutuhkan</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="rfiTable"></tbody></table></div></div></section>
  <section class="page" id="page-tamkur"><div class="toolbar"><select class="search" id="tamkurProject" onchange="renderTamkur()"></select><button class="btn" onclick="openTamkurModal()">＋ Buat / Edit TAMKUR</button><button class="btn light" onclick="printTamkurRegister()">Cetak Rekap TAMKUR</button></div><div class="notice">Rekap volume Kontrak/PO dibanding volume aktual/revisi. Selisih volume dan nilai tambah/kurang dihitung otomatis per item. Referensi RFI dicatat sebagai dasar klarifikasi; perubahan tetap perlu persetujuan sesuai prosedur kontrak.</div><div class="cards" id="tamkurMetrics"></div><div class="panel table-panel"><div class="table-head"><div><h3>Rekap Kerja Tambah Kurang</h3><p class="hint">Nilai bersih TAMKUR = total nilai Kontrak/PO dikurangi total nilai pekerjaan aktual.</p></div></div><div class="table-wrap"><table><thead><tr><th>Proyek / Kontrak-PO</th><th>Tanggal</th><th>Total Kontrak/PO</th><th>Total Aktual</th><th>Kerja Tambah</th><th>Kerja Kurang</th><th>Total TAMKUR (Kontrak − Aktual)</th><th>Referensi RFI</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="tamkurTable"></tbody></table></div></div></section>
  <section class="page" id="page-documents"><div class="toolbar"><select class="search" id="documentProject" onchange="renderDocuments()"></select><button class="btn" onclick="openDocumentModal()">＋ Buat Berita Acara</button></div><div class="cards" id="documentMetrics"></div><div class="panel table-panel"><div class="table-head"><div><h3>Dokumen Serah Terima & Pengetesan</h3><p class="hint">Buat, tinjau, dan cetak dokumen proyek</p></div><span class="hint">Gunakan tombol Cetak pada baris dokumen untuk menghasilkan form resmi A4.</span></div><div class="table-wrap"><table><thead><tr><th>Nomor dokumen</th><th>Jenis</th><th>Proyek</th><th>Tanggal</th><th>Lokasi / sistem</th><th>Hasil / status</th><th>Aksi</th></tr></thead><tbody id="documentsTable"></tbody></table></div></div></section>
+ <section class="page" id="page-supervisor">
+  <div id="supervisorWorkspaceMount"></div>
+ </section>
  <div class="bottom-note">Monitoring Project · Project control workspace · Simpan perubahan secara berkala dan ekspor cadangan data.</div>
 </main></div></div>
 <nav class="ati-mobile-nav" aria-label="Navigasi utama">
@@ -497,9 +561,42 @@ async function supervisorLoadPOData(){const po=supervisorActivePO;if(!po)return;
  $('spvRecent').innerHTML=recent.length?recent.map(x=>`<div class="spv-row"><b>${esc(x.label)}</b> · ${esc(x.date||'')}<div class="spv-muted">${esc(x.detail)}</div></div>`).join(''):'<span class="spv-muted">Belum ada aktivitas pada PO ini.</span>';
 }
 async function openSupervisorPortal(user){
- $('authGate').hidden=true;$('app').style.visibility='hidden';$('supervisorPortal').hidden=false;
+ const ownerId=currentProfile?.workspace_owner_id;
+ if(!ownerId)throw new Error('workspace_owner_id Supervisor belum diatur. Hubungi Admin.');
+ const {data:ownerWorkspace,error:ownerErr}=await supabaseClient.from('project_workspace').select('app_data').eq('user_id',ownerId).maybeSingle();
+ if(ownerErr)throw ownerErr;
+ if(!ownerWorkspace?.app_data)throw new Error('Workspace Admin belum tersedia.');
+ db=normalizeDb(ownerWorkspace.app_data);
+ readOnlyMode=true;cloudReady=false;
+ $('supervisorPortal').hidden=true;
+ $('authGate').hidden=true;
+ showApp();renderAll();
+ document.body.classList.add('supervisor-mode');
+ const mount=$('supervisorWorkspaceMount');
+ const content=$('supervisorPortal').querySelector('.spv-content');
+ if(content && content.parentElement!==mount)mount.appendChild(content);
+ const lockNote=document.createElement('div');
+ lockNote.className='supervisor-lock-note';
+ lockNote.textContent='Tampilan workspace sama seperti Admin. Modul yang diburamkan adalah akses khusus Admin; Supervisor hanya dapat memperbarui laporan dan dokumentasi pada PO penugasannya.';
+ mount.prepend(lockNote);
  $('spvWelcome').textContent='Login sebagai '+(currentProfile?.full_name||currentProfile?.username||user.email||'Supervisor');
- $('spvLogout').onclick=async()=>{if(!confirm('Keluar dari akun ini?'))return;cloudReady=false;driveConnected=false;await supabaseClient.auth.signOut();currentUser=null;currentProfile=null;$('supervisorPortal').hidden=true;showAuth('Anda telah keluar.');};
+ const nav=$('nav');
+ nav.querySelectorAll('button[data-page="planning"],button[data-page="invoices"],button[data-page="tamkur"]').forEach(b=>{
+   b.setAttribute('aria-disabled','true');
+   b.title='Modul khusus Admin';
+ });
+ const priorNavHandler=nav.getAttribute('data-supervisor-guard');
+ if(!priorNavHandler){
+   nav.addEventListener('click',e=>{
+     const b=e.target.closest('button[data-page]');
+     if(b && ['planning','invoices','tamkur'].includes(b.dataset.page)){
+       e.preventDefault();e.stopImmediatePropagation();toast('Modul ini khusus Admin.');
+     }
+   },true);
+   nav.setAttribute('data-supervisor-guard','1');
+ }
+ $('spvWelcome').textContent='Login sebagai '+(currentProfile?.full_name||currentProfile?.username||user.email||'Supervisor');
+ $('spvLogout').onclick=async()=>{if(!confirm('Keluar dari akun ini?'))return;cloudReady=false;driveConnected=false;await supabaseClient.auth.signOut();currentUser=null;currentProfile=null;document.body.classList.remove('supervisor-mode');showAuth('Anda telah keluar.');};
  document.querySelectorAll('[data-spv-page]').forEach(b=>b.onclick=()=>supervisorSwitchPage(b.dataset.spvPage));
  const {data:assignments,error:aerr}=await supabaseClient.from('project_po_assignments').select('project_po_id,created_at').eq('supervisor_id',user.id);if(aerr)throw aerr;
  const ids=(assignments||[]).map(x=>x.project_po_id);if(!ids.length){$('spvPOSelect').innerHTML='<option value="">Belum ada penugasan PO</option>';['spvReports','spvPhotos','spvRecent'].forEach(id=>$(id).innerHTML='<p class="spv-muted">Belum ada PO yang ditugaskan. Hubungi Admin.</p>');$('spvPOInfo').textContent='Belum ada penugasan PO.';return;}
@@ -551,8 +648,8 @@ function customerName(p){return String(p?.client||p?.clientName||'Customer belum
 function projectCustomerSelect(id){let el=$(id);if(!el)return null;let cid=id+'Customer';let c=$(cid);if(!c){c=document.createElement('select');c.id=cid;c.className='search customer-filter';c.setAttribute('aria-label','Pilih customer');c.title='Pilih customer terlebih dahulu';el.parentNode.insertBefore(c,el);c.addEventListener('change',()=>filterProjectChoices(id));}return c}
 function filterProjectChoices(id,refresh=true){let el=$(id),c=$(id+'Customer');if(!el||!c)return;let includeAll=el.dataset.includeAll==='1',customer=c.value;let list=db.projects.filter(p=>customer==='all'||customerName(p)===customer);let old=el.value;el.innerHTML=(includeAll?'<option value="all">Semua proyek customer</option>':'<option value="">Pilih proyek</option>')+list.map(p=>`<option value="${p.id}">${esc(p.name)}${p.poNumber?' · PO '+esc(p.poNumber):''}</option>`).join('');if(list.some(p=>p.id===old))el.value=old;else if(list.some(p=>p.id===selectedProject))el.value=selectedProject;else if(includeAll)el.value='all';else if(list.length)el.value=list[0].id;el.disabled=!list.length; if(refresh&&typeof el.onchange==='function')el.onchange();}
 function setOptions(id,includeAll=false){let el=$(id);if(!el)return;let c=projectCustomerSelect(id);el.dataset.includeAll=includeAll?'1':'0';let old=el.value,oldCustomer=c.value;let customers=[...new Set(db.projects.map(customerName))].sort((a,b)=>a.localeCompare(b,'id'));let selectedProjectObj=db.projects.find(p=>p.id===old)||db.projects.find(p=>p.id===selectedProject);let preferred=selectedProjectObj?customerName(selectedProjectObj):customers[0];c.innerHTML=customers.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');if(oldCustomer&&customers.includes(oldCustomer))c.value=oldCustomer;else if(preferred&&customers.includes(preferred))c.value=preferred;else if(customers.length)c.value=customers[0];filterProjectChoices(id,false);if(old==='all'&&includeAll)el.value='all';else if(db.projects.some(p=>p.id===old)&&customerName(project(old))===c.value)el.value=old;}
-const pageInfo={dashboard:['Ringkasan Proyek','Pantau kesehatan proyek dan arus pembayaran Anda.'],projects:['Data Proyek','Kelola kontrak, klien, nomor kontrak/PO, dan periode pekerjaan.'],planning:['Perencanaan · Penawaran','Buat penawaran, revisi negosiasi, cetak quotation, dan terapkan penawaran disetujui ke progres.'],progress:['Progres Pekerjaan','Ukur realisasi berdasarkan bobot item quotation atau kontrak.'],reports:['Laporan Proyek','Dokumentasikan kondisi lapangan dan titik pekerjaan.'],schedule:['Schedule Pekerjaan','Pantau timeline, tenggat, dan penanggung jawab.'],invoices:['Invoice & Pembayaran','Kelola termin, pajak, retensi, dan sisa tagihan.'],documents:['Berita Acara','Siapkan dokumen serah terima dan berita acara pengetesan.'],rfi:['RFI · Request for Information','Kelola klarifikasi teknis proyek MEP, referensi gambar, dampak biaya/waktu, dan jawaban resmi.'],tamkur:['Kerja Tambah Kurang (TAMKUR)','Bandingkan volume dan nilai Kontrak/PO dengan pekerjaan aktual, serta telusuri referensi RFI.']};
-function go(page){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$('page-'+page).classList.add('active');document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.querySelectorAll('.ati-mobile-nav [data-mpage]').forEach(b=>b.classList.toggle('active',b.dataset.mpage===page));$('crumb').textContent=page.toUpperCase();$('pageTitle').textContent=pageInfo[page][0];$('pageSub').textContent=pageInfo[page][1];document.body.dataset.page=page;renderAll();window.scrollTo({top:0,behavior:'smooth'})}
+const pageInfo={supervisor:['Aktivitas Lapangan','Pembaruan progres dan dokumentasi untuk PO yang ditugaskan.'],dashboard:['Ringkasan Proyek','Pantau kesehatan proyek dan arus pembayaran Anda.'],projects:['Data Proyek','Kelola kontrak, klien, nomor kontrak/PO, dan periode pekerjaan.'],planning:['Perencanaan · Penawaran','Buat penawaran, revisi negosiasi, cetak quotation, dan terapkan penawaran disetujui ke progres.'],progress:['Progres Pekerjaan','Ukur realisasi berdasarkan bobot item quotation atau kontrak.'],reports:['Laporan Proyek','Dokumentasikan kondisi lapangan dan titik pekerjaan.'],schedule:['Schedule Pekerjaan','Pantau timeline, tenggat, dan penanggung jawab.'],invoices:['Invoice & Pembayaran','Kelola termin, pajak, retensi, dan sisa tagihan.'],documents:['Berita Acara','Siapkan dokumen serah terima dan berita acara pengetesan.'],rfi:['RFI · Request for Information','Kelola klarifikasi teknis proyek MEP, referensi gambar, dampak biaya/waktu, dan jawaban resmi.'],tamkur:['Kerja Tambah Kurang (TAMKUR)','Bandingkan volume dan nilai Kontrak/PO dengan pekerjaan aktual, serta telusuri referensi RFI.']};
+function go(page){if(currentProfile?.role==='supervisor'&&['planning','invoices','tamkur'].includes(page)){toast('Modul ini khusus Admin.');return;}document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$('page-'+page).classList.add('active');document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.querySelectorAll('.ati-mobile-nav [data-mpage]').forEach(b=>b.classList.toggle('active',b.dataset.mpage===page));$('crumb').textContent=page.toUpperCase();$('pageTitle').textContent=pageInfo[page][0];$('pageSub').textContent=pageInfo[page][1];document.body.dataset.page=page;renderAll();window.scrollTo({top:0,behavior:'smooth'})}
 function toggleMobileMenu(open){const el=$('atiMobileMenu');if(el)el.classList.toggle('open',!!open)}
 
 document.addEventListener('click',e=>{const b=e.target.closest('.ati-chart-tabs button');if(!b)return;document.querySelectorAll('.ati-chart-tabs button').forEach(x=>x.classList.toggle('active',x===b));renderPaymentChart(b.dataset.range==='all'?'all':Number(b.dataset.range));});
