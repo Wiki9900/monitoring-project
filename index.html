@@ -283,18 +283,76 @@ main{min-width:0;padding:27px clamp(16px,3vw,38px) 44px}
 
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
-<style>
-body.atasan-readonly .edit-only,body.atasan-readonly [data-edit-only="true"]{display:none!important}
-body.atasan-readonly input:not([type="search"]),body.atasan-readonly select,body.atasan-readonly textarea{pointer-events:none;opacity:.75}
-body.atasan-readonly button:not(#logoutBtn):not([data-page]):not(.print-action){pointer-events:none;opacity:.55}
-/* Atasan boleh memilih customer/proyek untuk membaca laporan, tanpa hak mengubah data. */
-body.atasan-readonly #reportProject,body.atasan-readonly #reportProjectCustomer{pointer-events:auto!important;opacity:1!important;cursor:pointer}
-body.atasan-readonly #page-reports #photoForm,body.atasan-readonly #page-reports #drawingForm,
-body.atasan-readonly #page-reports #driveStatus,body.atasan-readonly #page-reports #oldPhotoCompressionStatus,
+<style id="atasan-readonly-style">
+/* Atasan dapat menavigasi dan memfilter seluruh modul, tetapi tidak dapat mengubah data. */
+body.atasan-readonly .edit-only,
+body.atasan-readonly [data-edit-only="true"],
+body.atasan-readonly #photoForm,
+body.atasan-readonly #drawingForm,
+body.atasan-readonly #driveStatus,
+body.atasan-readonly #oldPhotoCompressionStatus,
+body.atasan-readonly .top-actions button[onclick*="openProjectModal"],
+body.atasan-readonly .ati-mobile-nav .ati-nav-add,
+body.atasan-readonly .ati-menu-grid button[onclick*="connectGoogleDrive"]{display:none!important}
+
+/* Semua dropdown filter proyek/customer dan kotak pencarian tetap aktif di setiap halaman. */
+body.atasan-readonly select,
+body.atasan-readonly input[type="search"],
+body.atasan-readonly #projectSearch{
+  pointer-events:auto!important;opacity:1!important;cursor:pointer!important;
+}
+body.atasan-readonly input:not([type="search"]):not(#projectSearch),
+body.atasan-readonly textarea{
+  pointer-events:none!important;opacity:.65!important;
+}
+
+/* Tombol navigasi, filter grafik, detail, buka PDF, dan cetak tetap bisa digunakan. */
+body.atasan-readonly #nav button[data-page],
+body.atasan-readonly .ati-mobile-nav button,
+body.atasan-readonly .ati-menu-grid button:not([onclick*="connectGoogleDrive"]),
+body.atasan-readonly .ati-chart-tabs button,
+body.atasan-readonly button[onclick*="showProject"],
+body.atasan-readonly button[onclick*="viewDrawing"],
+body.atasan-readonly button[onclick*="print"],
+body.atasan-readonly .print-action{
+  pointer-events:auto!important;opacity:1!important;cursor:pointer!important;
+}
+
+/* Sembunyikan tindakan yang mengubah data; pertahankan aksi baca/cetak. */
+body.atasan-readonly button[onclick*="openProjectModal"],
+body.atasan-readonly button[onclick*="openDocumentModal"],
+body.atasan-readonly button[onclick*="openInvoiceModal"],
+body.atasan-readonly button[onclick*="openScheduleModal"],
+body.atasan-readonly button[onclick*="openItemModal"],
+body.atasan-readonly button[onclick*="openTamkurModal"],
+body.atasan-readonly button[onclick*="connectGoogleDrive"],
+body.atasan-readonly button[onclick*="editItem"],
+body.atasan-readonly button[onclick*="deleteItem"],
+body.atasan-readonly button[onclick*="editProject"],
+body.atasan-readonly button[onclick*="deleteProject"],
+body.atasan-readonly button[onclick*="openQuoteModal"],
+body.atasan-readonly button[onclick*="quoteStatus"],
+body.atasan-readonly button[onclick*="applyQuote"],
+body.atasan-readonly button[onclick*="deleteQuote"],
+body.atasan-readonly button[onclick*="payInvoice"],
+body.atasan-readonly button[onclick*="editInvoice"],
+body.atasan-readonly button[onclick*="deleteInvoice"],
+body.atasan-readonly button[onclick*="editSchedule"],
+body.atasan-readonly button[onclick*="deleteSchedule"],
+body.atasan-readonly button[onclick*="deletePhoto"],
+body.atasan-readonly button[onclick*="deleteDrawing"],
+body.atasan-readonly button[onclick*="editDocument"],
+body.atasan-readonly button[onclick*="deleteDocument"],
+body.atasan-readonly button[onclick*="openRFIModal"],
+body.atasan-readonly button[onclick*="deleteRFI"],
+body.atasan-readonly button[onclick*="openTamkurModal"],
+body.atasan-readonly button[onclick*="deleteTamkur"],
+body.atasan-readonly button[onclick*="createInvoiceFromTamkurQuote"],
+body.atasan-readonly button[onclick*="createQuoteFromTamkur"],
 body.atasan-readonly #page-reports .panel-head button,
-body.atasan-readonly #page-reports #photoGrid .btn.danger,
-body.atasan-readonly #page-reports #drawingList .btn.danger,
-body.atasan-readonly #page-reports .toolbar button:not(.print-action){display:none!important}
+body.atasan-readonly #page-reports .toolbar button:not(.print-action){
+  display:none!important;
+}
 #atasanReadonlyBanner{background:#fff7e6;border:1px solid #f1d08a;color:#805b12;padding:10px 14px;border-radius:9px;margin:10px 0}
 </style>
 
@@ -639,7 +697,7 @@ async function openSupervisorPortal(user){
  if(supervisorActivePO){$('spvPOSelect').value=supervisorActivePO.id;await supervisorLoadPOData();}try{await restoreDriveConnection()}catch(e){}
 }
 
-async function openWorkspace(user){currentUser=user;cloudReady=false;showAuth('Memuat workspace cloud…');try{const profileResult=await supabaseClient.from('user_profiles').select('user_id,username,full_name,role,workspace_owner_id,must_change_password').eq('user_id',user.id).maybeSingle();if(profileResult.error)throw profileResult.error;currentProfile=profileResult.data||null;if(currentProfile?.role==='supervisor'){await openSupervisorPortal(user);return;}if(currentProfile?.role==='atasan'){const ownerId=currentProfile.workspace_owner_id;if(!ownerId)throw new Error('workspace_owner_id Atasan belum diatur.');const {data:ownerWorkspace,error:ownerErr}=await supabaseClient.from('project_workspace').select('app_data').eq('user_id',ownerId).maybeSingle();if(ownerErr)throw ownerErr;if(!ownerWorkspace?.app_data)throw new Error('Workspace Admin belum tersedia.');db=normalizeDb(ownerWorkspace.app_data);readOnlyMode=true;cloudReady=false;showApp();renderAll();document.body.classList.add('atasan-readonly');let banner=$('atasanReadonlyBanner');if(!banner){banner=document.createElement('div');banner.id='atasanReadonlyBanner';banner.textContent='MODE BACA SAJA · Anda dapat melihat workspace Admin, tetapi tidak dapat mengubah data.';$('app').querySelector('.main')?.prepend(banner)||$('app').prepend(banner)}setCloudStatus('Mode baca saja · Workspace Admin');restoreDriveConnection();return;}readOnlyMode=false;document.body.classList.remove('atasan-readonly');const {data,error}=await supabaseClient.from('project_workspace').select('app_data').eq('user_id',user.id).maybeSingle();if(error)throw error;if(data?.app_data){const localBefore=normalizeDb(db);db=normalizeDb(data.app_data);const keepLocalMedia=(items,oldItems)=>{(items||[]).forEach(item=>{const old=(oldItems||[]).find(z=>z.id===item.id);if(old?.data&&!item.data&&!item.driveFileId)item.data=old.data})};keepLocalMedia(db.photos,localBefore.photos);keepLocalMedia(db.drawings,localBefore.drawings);localStorage.setItem(LOCAL_DATA_KEY,JSON.stringify(db));}else{db=normalizeDb(db);if(!$('importLocal').checked){db=JSON.parse(JSON.stringify(seed));db=normalizeDb(db)}const {error:insertError}=await supabaseClient.from('project_workspace').insert({user_id:user.id,app_data:cloudSafeSnapshot(),updated_at:new Date().toISOString()});if(insertError)throw insertError;localStorage.setItem(LOCAL_DATA_KEY,JSON.stringify(db));}cloudReady=true;showApp();renderAll();subscribeWorkspaceRealtime(user.id);setCloudStatus('Tersinkron ke cloud');authMessage('Workspace siap.');restoreDriveConnection()}catch(e){currentUser=null;if($('supervisorPortal'))$('supervisorPortal').hidden=true;showAuth('Gagal memuat workspace/portal: '+(e.message||'Periksa profil, penugasan PO, dan kebijakan RLS.'));}}
+async function openWorkspace(user){currentUser=user;cloudReady=false;showAuth('Memuat workspace cloud…');try{const profileResult=await supabaseClient.from('user_profiles').select('user_id,username,full_name,role,workspace_owner_id,must_change_password').eq('user_id',user.id).maybeSingle();if(profileResult.error)throw profileResult.error;currentProfile=profileResult.data||null;if(currentProfile?.role==='supervisor'){await openSupervisorPortal(user);return;}if(currentProfile?.role==='atasan'){const ownerId=currentProfile.workspace_owner_id;if(!ownerId)throw new Error('workspace_owner_id Atasan belum diatur.');const {data:ownerWorkspace,error:ownerErr}=await supabaseClient.from('project_workspace').select('app_data').eq('user_id',ownerId).maybeSingle();if(ownerErr)throw ownerErr;if(!ownerWorkspace?.app_data)throw new Error('Workspace Admin belum tersedia.');db=normalizeDb(ownerWorkspace.app_data);readOnlyMode=true;cloudReady=false;showApp();renderAll();document.body.classList.add('atasan-readonly');let banner=$('atasanReadonlyBanner');if(!banner){banner=document.createElement('div');banner.id='atasanReadonlyBanner';banner.textContent='MODE MONITORING · Anda dapat memilih dan membaca seluruh modul, proyek, laporan, jadwal, dan dokumen workspace Admin. Perubahan data hanya dapat dilakukan Admin.';$('app').querySelector('.main')?.prepend(banner)||$('app').prepend(banner)}setCloudStatus('Mode baca saja · Workspace Admin');restoreDriveConnection();return;}readOnlyMode=false;document.body.classList.remove('atasan-readonly');const {data,error}=await supabaseClient.from('project_workspace').select('app_data').eq('user_id',user.id).maybeSingle();if(error)throw error;if(data?.app_data){const localBefore=normalizeDb(db);db=normalizeDb(data.app_data);const keepLocalMedia=(items,oldItems)=>{(items||[]).forEach(item=>{const old=(oldItems||[]).find(z=>z.id===item.id);if(old?.data&&!item.data&&!item.driveFileId)item.data=old.data})};keepLocalMedia(db.photos,localBefore.photos);keepLocalMedia(db.drawings,localBefore.drawings);localStorage.setItem(LOCAL_DATA_KEY,JSON.stringify(db));}else{db=normalizeDb(db);if(!$('importLocal').checked){db=JSON.parse(JSON.stringify(seed));db=normalizeDb(db)}const {error:insertError}=await supabaseClient.from('project_workspace').insert({user_id:user.id,app_data:cloudSafeSnapshot(),updated_at:new Date().toISOString()});if(insertError)throw insertError;localStorage.setItem(LOCAL_DATA_KEY,JSON.stringify(db));}cloudReady=true;showApp();renderAll();subscribeWorkspaceRealtime(user.id);setCloudStatus('Tersinkron ke cloud');authMessage('Workspace siap.');restoreDriveConnection()}catch(e){currentUser=null;if($('supervisorPortal'))$('supervisorPortal').hidden=true;showAuth('Gagal memuat workspace/portal: '+(e.message||'Periksa profil, penugasan PO, dan kebijakan RLS.'));}}
 async function initCloud(){let configured=setupSupabase();if(!configured){showAuth('Koneksi Supabase belum siap. Pastikan koneksi internet tersedia dan muat ulang aplikasi.');return}const {data:{session},error}=await supabaseClient.auth.getSession();if(error){showAuth('Gagal membaca sesi: '+error.message);return}if(session?.user){await openWorkspace(session.user)}else{showAuth('Silakan login dengan email dan password akun Anda.')}supabaseClient.auth.onAuthStateChange((event,session)=>{if(event==='SIGNED_OUT'){currentUser=null;cloudReady=false;driveConnected=false;if(cloudChannel){supabaseClient.removeChannel(cloudChannel);cloudChannel=null}showAuth('Anda telah keluar.')}})}
 $('configForm').onsubmit=e=>{e.preventDefault();const url=$('supabaseUrl').value.trim().replace(/\/$/,''),key=$('supabaseKey').value.trim();if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/i.test(url)){authMessage('URL harus berbentuk https://PROJECT-REF.supabase.co');return}if(!key){authMessage('Publishable key wajib diisi.');return}localStorage.setItem(SUPABASE_CONFIG_KEY,JSON.stringify({url,key}));if(setupSupabase())authMessage('Konfigurasi tersimpan. Silakan login dengan email dan password.');else authMessage('SDK Supabase belum berhasil dimuat. Periksa koneksi internet lalu muat ulang halaman.')};
 $('authForm').onsubmit=async e=>{e.preventDefault();if(!supabaseClient){authMessage('Simpan konfigurasi Supabase terlebih dahulu.');return}const loginId=$('authEmail').value.trim(),password=$('authPassword').value;try{if(authMode==='signup'){const {data,error}=await supabaseClient.auth.signUp({email:loginId,password});if(error)throw error;if(data.session?.user)await openWorkspace(data.session.user);else authMessage('Pendaftaran diterima. Periksa email untuk konfirmasi, lalu kembali dan login.')}else if(loginId.includes('@')){const {data,error}=await supabaseClient.auth.signInWithPassword({email:loginId,password});if(error)throw error;if(data.user)await openWorkspace(data.user)}else{const cfg=getSupabaseConfig();const endpoint=cfg.url.replace(/\/$/,'')+'/functions/v1/username-login';const response=await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json','apikey':cfg.key,'Authorization':'Bearer '+cfg.key},body:JSON.stringify({username:loginId,password})});const result=await response.json().catch(()=>({}));if(!response.ok)throw new Error(result.error||result.message||'Username atau password salah.');const session=result.session||result.data?.session||result;if(!session.access_token||!session.refresh_token)throw new Error('Login username berhasil diproses, tetapi server tidak mengembalikan access_token dan refresh_token. Periksa respons Edge Function username-login.');const {data,error}=await supabaseClient.auth.setSession({access_token:session.access_token,refresh_token:session.refresh_token});if(error)throw error;if(data.user)await openWorkspace(data.user);else throw new Error('Sesi login tidak berhasil dibuat.')}}catch(err){authMessage('Autentikasi gagal: '+(err.message||'Periksa username/email, password, dan pengaturan login.'))}};
