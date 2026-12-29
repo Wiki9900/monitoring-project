@@ -282,6 +282,8 @@ main{min-width:0;padding:27px clamp(16px,3vw,38px) 44px}
  .ati-dashboard-metrics,.ati-payment-panel,.ati-active-projects{display:none!important}
 }
 
+
+#page-dashboard .ati-kpi[data-invoice-status]{cursor:pointer;transition:transform .18s,box-shadow .18s}#page-dashboard .ati-kpi[data-invoice-status]:hover,#page-dashboard .ati-kpi[data-invoice-status]:focus-visible{transform:translateY(-2px);box-shadow:0 8px 22px rgba(24,65,115,.13);outline:none}#page-dashboard .ati-kpi[data-invoice-status]:focus-visible{outline:2px solid #267fd5;outline-offset:2px}
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style id="atasan-readonly-style">
@@ -848,8 +850,8 @@ const pageInfo={dashboard:['Ringkasan Proyek','Pantau kesehatan proyek dan arus 
 function go(page){if(currentProfile?.role==='supervisor'&&['planning','invoices','tamkur'].includes(page)){toast('Modul ini khusus Admin.');return;}document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));$('page-'+page).classList.add('active');document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('active',b.dataset.page===page));document.querySelectorAll('.ati-mobile-nav [data-mpage]').forEach(b=>b.classList.toggle('active',b.dataset.mpage===page));$('crumb').textContent=page.toUpperCase();$('pageTitle').textContent=pageInfo[page][0];$('pageSub').textContent=pageInfo[page][1];document.body.dataset.page=page;renderAll();window.scrollTo({top:0,behavior:'smooth'})}
 function toggleMobileMenu(open){const el=$('atiMobileMenu');if(el)el.classList.toggle('open',!!open)}
 
-document.addEventListener('click',e=>{const tab=e.target.closest('.ati-chart-tabs button');if(tab){document.querySelectorAll('.ati-chart-tabs button').forEach(x=>x.classList.toggle('active',x===tab));renderPaymentChart(tab.dataset.range==='all'?'all':Number(tab.dataset.range));return;}const month=e.target.closest('.ati-chart-col[data-month]');if(month)openPaymentMonth(month.dataset.month);});
-document.addEventListener('keydown',e=>{const month=e.target.closest?.('.ati-chart-col[data-month]');if(month&&(e.key==='Enter'||e.key===' ')){e.preventDefault();openPaymentMonth(month.dataset.month);}});
+document.addEventListener('click',e=>{const tab=e.target.closest('.ati-chart-tabs button');if(tab){document.querySelectorAll('.ati-chart-tabs button').forEach(x=>x.classList.toggle('active',x===tab));renderPaymentChart(tab.dataset.range==='all'?'all':Number(tab.dataset.range));return;}const kpi=e.target.closest('.ati-kpi[data-invoice-status]');if(kpi){openInvoiceStatus(kpi.dataset.invoiceStatus);return;}const month=e.target.closest('.ati-chart-col[data-month]');if(month)openPaymentMonth(month.dataset.month);});
+document.addEventListener('keydown',e=>{if(e.key!=='Enter'&&e.key!==' ')return;const kpi=e.target.closest?.('.ati-kpi[data-invoice-status]');if(kpi){e.preventDefault();openInvoiceStatus(kpi.dataset.invoiceStatus);return;}const month=e.target.closest?.('.ati-chart-col[data-month]');if(month){e.preventDefault();openPaymentMonth(month.dataset.month);}});
 
 $('nav').addEventListener('click',e=>{let b=e.target.closest('button[data-page]');if(b)go(b.dataset.page)});
 let rfiRecords=[];try{rfiRecords=Array.isArray(db.rfis)&&db.rfis.length?db.rfis:JSON.parse(localStorage.getItem('mp_rfi_records')||'[]')}catch(e){rfiRecords=[]}if(!Array.isArray(db.rfis)||!db.rfis.length){db.rfis=rfiRecords;try{localStorage.setItem(LOCAL_DATA_KEY,JSON.stringify(db))}catch(e){}}
@@ -1022,7 +1024,7 @@ function renderMetrics(){
   ['Invoice Sudah Dibayar',money(paid),'Total pembayaran yang tercatat','✓','violet'],
   ['Proyek Aktif',String(activeProjects)+' Proyek',activeProjects+' proyek belum ditutup','▥','orange']
  ];
- $('metrics').innerHTML=arr.map(a=>`<div class="metric ati-kpi ati-kpi-${a[4]}"><div class="metric-top"><span>${a[0]}</span><span class="metric-icon">${a[3]}</span></div><div class="metric-value">${a[1]}</div><div class="metric-note">${a[2]}</div></div>`).join('');
+ $('metrics').innerHTML=arr.map((a,i)=>`<div class="metric ati-kpi ati-kpi-${a[4]}" ${i===1?'data-invoice-status=\"unpaid\" role=\"button\" tabindex=\"0\" title=\"Klik untuk melihat invoice belum lunas\"':i===2?'data-invoice-status=\"paid\" role=\"button\" tabindex=\"0\" title=\"Klik untuk melihat invoice lunas\"':''}><div class="metric-top"><span>${a[0]}</span><span class="metric-icon">${a[3]}</span></div><div class="metric-value">${a[1]}</div><div class="metric-note">${a[2]}${i===1||i===2?' · Klik untuk detail':''}</div></div>`).join('');
  renderPaymentChart(6);
 }
 function renderPaymentChart(range=6){
@@ -1044,6 +1046,15 @@ function openPaymentMonth(monthKey){
  const total=rows.reduce((a,v)=>a+invoiceCalc(v).total,0),paid=rows.reduce((a,v)=>a+Number(v.paid||0),0),due=rows.reduce((a,v)=>a+invoiceCalc(v).due,0);
  const body=rows.length?`<div class="payment-month-summary"><div><small>Total tagihan</small><b>${money(total)}</b></div><div><small>Sudah dibayar</small><b>${money(paid)}</b></div><div><small>Belum dibayar</small><b>${money(due)}</b></div></div><div class="table-wrap" style="overflow-x:auto"><table class="payment-month-table"><thead><tr><th>No. Invoice</th><th>Customer / Proyek / PO</th><th>Tanggal</th><th>Nilai Invoice</th><th>Dibayar</th><th>Sisa</th><th>Status</th></tr></thead><tbody>${rows.map(v=>{const c=invoiceCalc(v),st=c.due<=0?'Lunas':Number(v.paid||0)>0?'Sebagian':'Belum dibayar';const pr=project(v.projectId);return `<tr><td><b>${esc(v.number||'-')}</b><div class="muted">${esc(v.note||'')}</div></td><td>${esc(customerName(pr))}<div class="muted">${esc(pr?.name||'Proyek dihapus')} · PO ${esc(pr?.poNumber||pr?.contractNo||'-')}</div></td><td>${esc(v.date||'-')}</td><td><b>${money(c.total)}</b></td><td>${money(v.paid||0)}</td><td>${money(c.due)}</td><td><span class="status ${st==='Lunas'?'on':st==='Sebagian'?'wait':'late'}">${st}</span></td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">Tidak ada invoice yang tercatat pada ${monthName}.</div>`;
  openModal(`Invoice · ${monthName}`,body);
+}
+function openInvoiceStatus(status){
+ if(currentProfile?.role==='supervisor'){toast('Rincian invoice hanya dapat diakses Admin dan Atasan.');return;}
+ const isPaid=status==='paid';
+ const rows=(db.invoices||[]).map(v=>({v,c:invoiceCalc(v)})).filter(x=>isPaid?x.c.due<=0.5&&x.c.total>0:x.c.due>0.5).sort((a,b)=>String(b.v.date||'').localeCompare(String(a.v.date||'')));
+ const total=rows.reduce((a,x)=>a+x.c.total,0),paid=rows.reduce((a,x)=>a+Number(x.v.paid||0),0),due=rows.reduce((a,x)=>a+x.c.due,0);
+ const title=isPaid?'Invoice Sudah Dibayar':'Invoice Belum Dibayar';
+ const body=rows.length?`<div class="payment-month-summary"><div><small>Jumlah invoice</small><b>${rows.length} invoice</b></div><div><small>Total tagihan</small><b>${money(total)}</b></div><div><small>Sudah dibayar</small><b>${money(paid)}</b></div><div><small>Sisa tagihan</small><b>${money(due)}</b></div></div><div class="table-wrap" style="overflow-x:auto"><table class="payment-month-table"><thead><tr><th>No. Invoice</th><th>Customer / Proyek / PO</th><th>Tanggal</th><th>Nilai Invoice</th><th>Dibayar</th><th>Sisa</th><th>Status</th></tr></thead><tbody>${rows.map(({v,c})=>{const st=c.due<=0.5?'Lunas':Number(v.paid||0)>0?'Sebagian':'Belum dibayar';const pr=project(v.projectId);return `<tr><td><b>${esc(v.number||'-')}</b><div class="muted">${esc(v.note||'')}</div></td><td>${esc(customerName(pr))}<div class="muted">${esc(pr?.name||'Proyek dihapus')} · PO ${esc(pr?.poNumber||pr?.contractNo||'-')}</div></td><td>${esc(v.date||'-')}</td><td><b>${money(c.total)}</b></td><td>${money(v.paid||0)}</td><td>${money(c.due)}</td><td><span class="status ${st==='Lunas'?'on':st==='Sebagian'?'wait':'late'}">${st}</span></td></tr>`}).join('')}</tbody></table></div>`:`<div class="empty">Tidak ada data ${isPaid?'invoice yang sudah lunas':'invoice yang belum lunas'}.</div>`;
+ openModal(title,body);
 }
 function moneyShort(v){v=Number(v)||0;if(v>=1e9)return (v/1e9).toFixed(1)+' M';if(v>=1e6)return (v/1e6).toFixed(0)+' jt';if(v>=1e3)return (v/1e3).toFixed(0)+' rb';return String(Math.round(v))}
 
