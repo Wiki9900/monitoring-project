@@ -486,6 +486,21 @@ main{padding:23px clamp(18px,2.1vw,34px) 42px!important;min-width:0}
 /* Hilangkan kop perusahaan di area aplikasi pada layar; kop cetak tetap dipertahankan. */
 @media screen { #printCompany { display: none !important; } }
 </style>
+
+<style id="ati-sidebar-logo-centering">
+@media screen {
+  #app .sidebar .brand .logo {
+    width:42px !important; height:42px !important; min-width:42px !important;
+    border-radius:50% !important; display:flex !important;
+    align-items:center !important; justify-content:center !important;
+    padding:0 !important; margin:0 !important; box-sizing:border-box !important;
+    line-height:1 !important; text-align:center !important;
+    font-size:12px !important; font-weight:900 !important;
+    letter-spacing:.35px !important; font-family:inherit !important;
+    transform:none !important;
+  }
+}
+</style>
 </head>
 <body data-page="dashboard">
 <div id="supervisorPortal" hidden class="spv-app">
@@ -505,7 +520,7 @@ main{padding:23px clamp(18px,2.1vw,34px) 42px!important;min-width:0}
 <div id="app">
 <div class="layout">
 <aside class="sidebar">
- <div class="brand"><div class="logo">⌂</div><div><h1>Monitoring Project</h1><small>MEP • Project Control</small></div></div>
+ <div class="brand"><div class="logo" aria-label="ATI">ATI</div><div><h1>Monitoring Project</h1><small>MEP • Project Control</small></div></div>
  <div><div class="navlabel">WORKSPACE</div><nav class="nav" id="nav">
  <button class="active" data-page="dashboard"><span class="ico">▦</span>Dashboard</button>
  <button data-page="projects"><span class="ico">▤</span>Data Proyek</button>
@@ -525,7 +540,7 @@ main{padding:23px clamp(18px,2.1vw,34px) 42px!important;min-width:0}
  <div class="topbar"><div><div class="crumb">WORKSPACE / <span id="crumb">DASHBOARD</span></div><h2 class="page-title" id="pageTitle">Monitoring Project</h2><div class="sub" id="pageSub">Build Better Together</div></div><div class="top-actions"><div class="today" id="today"></div><button class="btn" onclick="openProjectModal()">＋ Tambah Proyek</button></div></div>
  <section class="page active" id="page-dashboard">
   <section class="ati-home-hero">
-   <div class="ati-home-brand"><div class="ati-logo-art">ATI</div><div class="ati-home-brand-text"><b>ATI</b><span>PT. ARKA TEKNOLOGI<br>INDONESIA</span></div><div class="ati-hero-actions"><button type="button" aria-label="Notifikasi" onclick="go('invoices')">♧</button><button type="button" aria-label="Menu" onclick="toggleMobileMenu(true)">☰</button></div></div>
+   
    <div class="ati-home-copy"><h1>Monitoring Project</h1><p>Build Better Together</p></div>
    <div class="ati-home-foot"><span>PROJECT CONTROL WORKSPACE</span><span class="ati-live"><i></i> LIVE MONITORING</span></div>
   </section>
