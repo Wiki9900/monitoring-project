@@ -281,6 +281,92 @@ main{min-width:0;padding:27px clamp(16px,3vw,38px) 44px}
  .ati-dashboard-metrics,.ati-payment-panel,.ati-active-projects{display:none!important}
 }
 
+
+/* ATI A — reference-faithful Modern Premium Light desktop/mobile redesign */
+@media screen {
+  :root{--site-primary:#243e67;--site-background:#f4f7f6;--site-on-background:#26384d;--surface:#fff;--surface-2:#f8faf9;--ink:#293d55;--muted:#83909c;--line:#e7ecea;--green:#329775;--ati-shadow:0 8px 24px rgba(34,57,82,.075)}
+  body{background:#f4f7f6!important;color:#26384d!important}
+  #app{background:transparent!important}
+  .layout{grid-template-columns:284px minmax(0,1fr)!important;min-height:100vh}
+  .sidebar{position:sticky;top:0;height:100vh;overflow-y:auto;background:#243e67!important;padding:30px 12px 22px!important;gap:28px!important;box-shadow:none!important;border:0!important}
+  .brand{padding:0 11px!important;gap:13px!important;align-items:center}
+  .brand .logo{width:47px;height:47px;flex:0 0 47px;border-radius:14px!important;background:rgba(255,255,255,.13)!important;border:1px solid rgba(255,255,255,.12)!important;font-size:22px}
+  .brand h1{font-size:18px!important;line-height:1.25;color:#fff!important;font-weight:850;letter-spacing:-.45px}
+  .brand small{display:block;margin-top:6px;font-size:11px;color:#b7c7db!important;opacity:1}
+  .navlabel{padding:0 14px!important;margin:2px 0 8px!important;font-size:10px!important;letter-spacing:1.35px;color:#aebfd5!important;opacity:.82}
+  .nav{gap:7px!important}
+  .nav button{min-height:55px;padding:12px 15px!important;border-radius:11px!important;color:#dce6f2!important;font-size:13px!important;font-weight:650!important;gap:13px!important;border:0!important;transition:background .22s ease,transform .22s ease,color .22s ease}
+  .nav button .ico{width:22px;font-size:16px;color:#d8e3f0}
+  .nav button:hover{background:rgba(255,255,255,.10)!important;transform:translateX(2px)}
+  .nav button.active{background:#496387!important;color:#fff!important;box-shadow:inset 4px 0 0 #8bd0b1!important}
+  .sidebar-foot{background:rgba(255,255,255,.075)!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:12px!important;color:#d7e2ef;font-size:11px;padding:14px!important}
+  main{padding:28px clamp(26px,2.55vw,48px) 46px!important;min-width:0}
+  .topbar{align-items:flex-end!important;gap:18px!important;margin-bottom:27px!important}
+  .topbar>div:first-child{min-width:0}
+  .ati-company-head{display:flex;align-items:center;gap:13px;margin:0 0 22px;height:58px}
+  .ati-company-symbol{width:62px;height:62px;flex:0 0 62px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.08))}
+  .ati-company-head>div{display:flex;flex-direction:column;gap:2px;color:#101820}
+  .ati-company-head b{font-size:26px;line-height:1;font-weight:950;letter-spacing:.3px;color:#080d13}
+  .ati-company-head span{font-size:12px;line-height:1.22;font-weight:850;color:#101820}
+  .crumb{font-size:12px!important;color:#8b98a4!important;margin-bottom:8px!important;letter-spacing:.15px}
+  .page-title{font-size:clamp(28px,2.2vw,36px)!important;line-height:1.12;color:#263a52!important;letter-spacing:-1.25px!important;font-weight:850!important}
+  .sub{font-size:14px!important;color:#87939e!important;margin-top:9px!important}
+  .top-actions{gap:10px!important;flex-wrap:wrap;justify-content:flex-end}
+  .today{padding:13px 15px!important;border:1px solid #e5ebe8!important;border-radius:12px!important;background:#fff!important;color:#7e8b98!important;font-size:12px!important;white-space:nowrap}
+  .btn{padding:13px 18px!important;border-radius:12px!important;background:#2d4d78!important;border:1px solid #2d4d78!important;color:#fff!important;font-size:12px!important;font-weight:800!important;box-shadow:0 4px 12px rgba(39,70,109,.12)!important}
+  .btn.light{background:#fff!important;color:#40546b!important;border:1px solid #e4eae7!important;box-shadow:none!important}
+  .btn:hover{transform:translateY(-1px);filter:brightness(1.04)}
+  /* The hero is a first-class dashboard element, not a generic card. */
+  .ati-home-hero{min-height:318px!important;margin:0 0 18px!important;padding:25px 25px 20px!important;border-radius:25px!important;background-position:center 47%!important;background-size:cover!important;box-shadow:0 12px 28px rgba(17,55,94,.12)!important}
+  .ati-home-brand{gap:13px!important}
+  .ati-logo-art{width:58px!important;height:58px!important;flex:0 0 58px;border-radius:50%!important;background:#fff!important;color:#0758b3!important;box-shadow:0 5px 16px rgba(0,20,55,.22)!important}
+  .ati-home-brand-text b{font-size:29px!important;color:#fff!important}
+  .ati-home-brand-text span{font-size:11px!important;line-height:1.25!important}
+  .ati-hero-actions button{font-size:24px!important}
+  .ati-home-copy{margin-top:70px!important}
+  .ati-home-copy h1{font-size:clamp(38px,3vw,48px)!important;letter-spacing:-1.7px!important;font-weight:950!important}
+  .ati-home-copy p{font-size:18px!important}
+  .ati-home-foot{font-size:10px!important;letter-spacing:1.2px!important}
+  .ati-dashboard-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:14px!important;margin:0 0 16px!important}
+  .ati-dashboard-metrics .metric{min-height:145px;padding:20px 22px!important;border-radius:16px!important;background:#fff!important;border:1px solid #e8eeeb!important;box-shadow:0 8px 24px rgba(36,59,88,.065)!important}
+  .ati-dashboard-metrics .metric:after{opacity:.14!important}
+  .ati-dashboard-metrics .metric-top{color:#7c8996!important;font-size:12px!important}
+  .ati-dashboard-metrics .metric-icon{width:40px!important;height:40px!important;border-radius:12px!important;background:#eef5f1!important;color:#3b8d70!important}
+  .ati-dashboard-metrics .metric-value{font-size:clamp(22px,2vw,29px)!important;color:#273d56!important;margin:13px 0 6px!important}
+  .ati-dashboard-metrics .metric-note{color:#8995a0!important;font-size:11px!important}
+  .ati-payment-panel,.ati-active-projects{border-radius:17px!important;box-shadow:0 8px 24px rgba(36,59,88,.065)!important}
+  .ati-payment-panel{padding:21px!important;background:#fff!important;color:#293d55!important;border:1px solid #e8eeeb!important}
+  .ati-payment-head h3,.ati-section-heading h3{color:#293d55!important}
+  .ati-payment-head p{color:#87939e!important}
+  .ati-chart-tabs{background:#f1f5f3!important}
+  .ati-chart-tabs button{color:#687b8e!important}
+  .ati-chart-tabs button.active{background:#2e4d75!important;color:#fff!important}
+  .ati-chart-legend{color:#738294!important}
+  .ati-active-projects{background:#fff!important;border:1px solid #e8eeeb!important;padding:20px!important}
+  .metric,.panel,.table-panel{border-radius:15px!important;box-shadow:0 6px 20px rgba(36,59,88,.045)!important}
+  .panel{padding:20px!important}
+  .field input,.field select,.field textarea,.search{border-radius:10px!important}
+  .page.active{animation:atiReferenceIn .32s cubic-bezier(.2,.75,.25,1) both}
+  @keyframes atiReferenceIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+  @media(max-width:1150px){.layout{grid-template-columns:250px minmax(0,1fr)!important}.sidebar{padding-left:10px!important;padding-right:10px!important}main{padding-left:24px!important;padding-right:24px!important}.topbar{align-items:flex-start!important;flex-direction:column}.top-actions{justify-content:flex-start}}
+  @media(max-width:720px){
+    .layout{display:block!important;padding-bottom:86px!important}.sidebar{display:none!important}
+    main{padding:12px 13px 28px!important}
+    .topbar{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important;margin-bottom:14px!important}
+    body[data-page="dashboard"] .topbar{display:none!important}
+    .ati-company-head{height:48px;margin-bottom:12px;gap:9px}.ati-company-symbol{width:48px;height:48px;flex-basis:48px}.ati-company-head b{font-size:21px}.ati-company-head span{font-size:9px}
+    .page-title{font-size:25px!important}.sub{font-size:12px!important}
+    .top-actions{width:100%;gap:7px}.top-actions .btn{padding:10px 12px!important}
+    .ati-home-hero{min-height:285px!important;margin:0 0 14px!important;padding:18px!important;border-radius:21px!important;background-position:59% center!important}
+    .ati-home-copy{margin-top:48px!important}.ati-home-copy h1{font-size:32px!important}.ati-home-copy p{font-size:15px!important}
+    .ati-dashboard-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+    .ati-dashboard-metrics .metric{min-height:126px;padding:13px!important;border-radius:14px!important}
+    .ati-dashboard-metrics .metric-value{font-size:18px!important;white-space:normal!important;overflow-wrap:anywhere}
+    .ati-payment-panel,.ati-active-projects{padding:14px!important;border-radius:16px!important}
+    .ati-payment-head{align-items:flex-start!important;flex-direction:column!important}.ati-chart-tabs{align-self:flex-end}
+  }
+}
+
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style id="atasan-readonly-style">
@@ -735,7 +821,7 @@ body.supervisor-mode #page-reports .spv-card button{pointer-events:auto}
 </aside>
 <main>
  <div id="printCompany" class="print-company" aria-label="Identitas perusahaan untuk hasil cetak"></div>
- <div class="topbar"><div><div class="crumb">WORKSPACE / <span id="crumb">DASHBOARD</span></div><h2 class="page-title" id="pageTitle">Ringkasan Proyek</h2><div class="sub" id="pageSub">Pantau kesehatan proyek dan arus pembayaran Anda.</div></div><div class="top-actions"><div class="today" id="today"></div><button class="btn" onclick="openProjectModal()">＋ Tambah Proyek</button></div></div>
+ <div class="topbar"><div><div class="ati-company-head screen-only" aria-label="ATI PT Arka Teknologi Indonesia"><svg class="ati-company-symbol" viewBox="0 0 64 64" aria-hidden="true"><path d="M13 42c-7-9-4-22 5-29 5-4 12-6 19-5-8 2-13 7-15 14-2 8 2 15 9 19 7 4 15 3 22-2-4 10-15 16-26 13-6-1-11-5-14-10Z" fill="#08a7d5"/><path d="M21 46c-7-7-7-18-1-26 5-6 12-8 20-7-7 3-11 8-11 15 0 7 5 13 12 15 6 2 12 0 17-4-2 9-11 15-21 14-6 0-12-3-16-7Z" fill="#8bc53f"/><path d="M28 11c7-8 19-9 27-3-8-1-14 3-17 10-3 7-1 14 5 19-10-1-17-9-17-18 0-3 1-6 2-8Z" fill="#e51d63"/></svg><div><b>ATI</b><span>PT. ARKA TEKNOLOGI<br>INDONESIA</span></div></div><div class="crumb">WORKSPACE / <span id="crumb">DASHBOARD</span></div><h2 class="page-title" id="pageTitle">Ringkasan Proyek</h2><div class="sub" id="pageSub">Pantau kesehatan proyek dan arus pembayaran Anda.</div></div><div class="top-actions"><div class="today" id="today"></div><button class="btn" onclick="openProjectModal()">＋ Tambah Proyek</button></div></div>
  <section class="page active" id="page-dashboard">
   <section class="ati-home-hero">
    <div class="ati-home-brand"><div class="ati-logo-art">ATI</div><div class="ati-home-brand-text"><b>ATI</b><span>PT. ARKA TEKNOLOGI<br>INDONESIA</span></div><div class="ati-hero-actions"><button type="button" aria-label="Notifikasi" onclick="go('invoices')">♧</button><button type="button" aria-label="Menu" onclick="toggleMobileMenu(true)">☰</button></div></div>
