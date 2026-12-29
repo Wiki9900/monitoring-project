@@ -481,7 +481,12 @@ main{padding:23px clamp(18px,2.1vw,34px) 42px!important;min-width:0}
  .ati-recent-head h3{font-size:15px}
 }
 @media print{.ati-recent-updates{display:none!important}}
-</style>\n</head>
+</style>\n
+<style id="ati-hide-dashboard-company-header">
+/* Hilangkan kop perusahaan di area aplikasi pada layar; kop cetak tetap dipertahankan. */
+@media screen { #printCompany { display: none !important; } }
+</style>
+</head>
 <body data-page="dashboard">
 <div id="supervisorPortal" hidden class="spv-app">
  <style>
