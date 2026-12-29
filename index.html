@@ -501,6 +501,16 @@ main{padding:23px clamp(18px,2.1vw,34px) 42px!important;min-width:0}
   }
 }
 </style>
+
+<style id="ati-dashboard-header-cleanup">
+/* Dashboard: hilangkan breadcrumb dan judul di atas banner; pertahankan aksi di kanan. */
+@media screen {
+  body[data-page="dashboard"] #app .topbar > div:first-child { display:none !important; }
+  body[data-page="dashboard"] #app .topbar { justify-content:flex-end !important; }
+  /* Logo ATI cukup satu kali: matikan pseudo-element lama yang menggandakan teks ATI. */
+  #app .sidebar .brand .logo:before { content:none !important; display:none !important; }
+}
+</style>
 </head>
 <body data-page="dashboard">
 <div id="supervisorPortal" hidden class="spv-app">
