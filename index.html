@@ -520,7 +520,7 @@ main{padding:23px clamp(18px,2.1vw,34px) 42px!important;min-width:0}
 #page-dashboard .ati-project-budget-metric b{display:block;color:#173557;font-size:14px;line-height:1.2}
 #page-dashboard .ati-project-budget-metric small{display:block;color:#7b8ba0;font-size:9px;margin-top:2px}
 #page-dashboard .ati-project-budget-table-wrap{overflow:auto;border:1px solid #e4eaf2;border-radius:9px}
-#page-dashboard .ati-project-budget-table{width:100%;border-collapse:collapse;min-width:650px;font-size:11px}
+#page-dashboard .ati-project-budget-table{width:100%;border-collapse:collapse;min-width:760px;font-size:11px}
 #page-dashboard .ati-project-budget-table th{padding:8px 10px;text-align:left;background:#f1f5fa;color:#3b506c;font-size:10px;font-weight:800;white-space:nowrap}
 #page-dashboard .ati-project-budget-table td{padding:8px 10px;border-top:1px solid #edf1f6;color:#30445f;vertical-align:middle}
 #page-dashboard .ati-project-budget-table tbody tr:hover{background:#f9fbfe}
@@ -531,6 +531,9 @@ main{padding:23px clamp(18px,2.1vw,34px) 42px!important;min-width:0}
 #page-dashboard .ati-budget-progress-track i{display:block;height:100%;background:linear-gradient(90deg,#18ad83,#36cda1);border-radius:99px}
 #page-dashboard .ati-budget-progress strong{font-size:10px;color:#274361;min-width:31px}
 #page-dashboard .ati-budget-value{font-weight:750;color:#173557;white-space:nowrap}
+#page-dashboard .ati-budget-remaining-input{width:145px;max-width:100%;box-sizing:border-box;padding:7px 8px;border:1px solid #cbd7e5;border-radius:7px;background:#fff;color:#173557;font:inherit;font-weight:700}
+#page-dashboard .ati-budget-remaining-input:focus{outline:2px solid #b8d8f7;border-color:#3986cc}
+#page-dashboard .ati-budget-remaining-note{display:block;margin-top:3px;color:#8291a5;font-size:9px}
 #page-dashboard .ati-budget-status{display:inline-block;padding:4px 8px;border-radius:99px;background:#e9f7ef;color:#16804b;font-size:9px;font-weight:750;white-space:nowrap}
 #page-dashboard .ati-budget-status.closed{background:#eef1f5;color:#64748b}
 @media(max-width:760px){#page-dashboard .ati-project-budget-summary{padding:12px;margin-top:12px}#page-dashboard .ati-project-budget-metrics{gap:6px}#page-dashboard .ati-project-budget-metric{padding:8px;gap:6px}#page-dashboard .ati-project-budget-metric .symbol{display:none}#page-dashboard .ati-project-budget-metric b{font-size:12px}#page-dashboard .ati-project-budget-metric small{font-size:8px}#page-dashboard .ati-project-budget-head h3{font-size:14px}}
@@ -595,7 +598,7 @@ main{padding:23px clamp(18px,2.1vw,34px) 42px!important;min-width:0}
    <section class="ati-project-budget-summary" aria-labelledby="atiProjectBudgetTitle">
     <div class="ati-project-budget-head"><div><span class="ati-budget-kicker">PROJECT OVERVIEW</span><h3 id="atiProjectBudgetTitle">Ringkasan Proyek</h3><p>Pantau progres dan budget / nilai kontrak setiap proyek.</p></div><button type="button" onclick="go('projects')">Lihat semua proyek →</button></div>
     <div id="atiProjectBudgetMetrics" class="ati-project-budget-metrics"></div>
-    <div class="ati-project-budget-table-wrap"><table class="ati-project-budget-table"><thead><tr><th>Nama Proyek</th><th>Customer</th><th>Progres</th><th>Budget / Nilai Kontrak</th><th>Status</th></tr></thead><tbody id="atiProjectBudgetTable"><tr><td colspan="5" class="empty">Memuat ringkasan proyek…</td></tr></tbody></table></div>
+    <div class="ati-project-budget-table-wrap"><table class="ati-project-budget-table"><thead><tr><th>Nama Proyek</th><th>Customer</th><th>Progres</th><th>Budget / Nilai Kontrak</th><th>Sisa Budget</th><th>Status</th></tr></thead><tbody id="atiProjectBudgetTable"><tr><td colspan="6" class="empty">Memuat ringkasan proyek…</td></tr></tbody></table></div>
    </section>
   </section>
     <aside class="ati-dashboard-reminders">
@@ -1118,9 +1121,17 @@ function renderProjectBudgetSummary(){
  const totalBudget=projects.reduce((sum,p)=>sum+Math.max(0,Number(projectContractValue(p)||0)),0);
  const averageProgress=projects.length?projects.reduce((sum,p)=>sum+Number(pct(p)||0),0)/projects.length:0;
  metrics.innerHTML=`<div class="ati-project-budget-metric"><span class="symbol">▦</span><div><b>${projects.length}</b><small>Proyek Belum Closed</small></div></div><div class="ati-project-budget-metric"><span class="symbol">◴</span><div><b>${num(averageProgress)}%</b><small>Rata-rata Progres</small></div></div><div class="ati-project-budget-metric"><span class="symbol">▣</span><div><b>${money(totalBudget)}</b><small>Total Budget Proyek Aktif</small></div></div>`;
- if(!projects.length){host.innerHTML='<tr><td colspan="5" class="empty">Tidak ada proyek berjalan. Semua proyek sudah Closed.</td></tr>';return;}
+ if(!projects.length){host.innerHTML='<tr><td colspan="6" class="empty">Tidak ada proyek berjalan. Semua proyek sudah Closed.</td></tr>';return;}
  projects.sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'id'));
- host.innerHTML=projects.map(p=>{const progress=Math.max(0,Math.min(100,Number(pct(p)||0))),status=String(p.status||'Berjalan');return `<tr><td><div class="ati-budget-project-name">${esc(p.name||'Tanpa nama')}</div></td><td><span class="ati-budget-customer">${esc(customerName(p))}</span></td><td><div class="ati-budget-progress"><span class="ati-budget-progress-track"><i style="width:${progress}%"></i></span><strong>${num(progress)}%</strong></div></td><td><span class="ati-budget-value">${money(projectContractValue(p))}</span></td><td><span class="ati-budget-status">${esc(status)}</span></td></tr>`}).join('');
+ host.innerHTML=projects.map(p=>{const progress=Math.max(0,Math.min(100,Number(pct(p)||0))),status=String(p.status||'Berjalan'),remaining=p.remainingBudget??p.sisaBudget??'',remainingValue=remaining===''?'':Number(remaining);return `<tr><td><div class="ati-budget-project-name">${esc(p.name||'Tanpa nama')}</div></td><td><span class="ati-budget-customer">${esc(customerName(p))}</span></td><td><div class="ati-budget-progress"><span class="ati-budget-progress-track"><i style="width:${progress}%"></i></span><strong>${num(progress)}%</strong></div></td><td><span class="ati-budget-value">${money(projectContractValue(p))}</span></td><td><input class="ati-budget-remaining-input" type="number" min="0" step="1000" inputmode="numeric" aria-label="Sisa budget ${esc(p.name||'proyek')}" placeholder="Isi manual (Rp)" value="${remaining===''?'':esc(String(remainingValue))}" ${readOnlyMode?'disabled':''} onchange="updateProjectRemainingBudget('${String(p.id).replace(/'/g, '&#39;')}',this.value)"><small class="ati-budget-remaining-note">Diisi manual</small></td><td><span class="ati-budget-status">${esc(status)}</span></td></tr>`}).join('');
+}
+
+function updateProjectRemainingBudget(projectId,value){
+ const p=(db.projects||[]).find(x=>String(x.id)===String(projectId));if(!p)return;
+ const raw=String(value??'').trim();
+ if(raw!==''&&(!Number.isFinite(Number(raw))||Number(raw)<0)){toast('Sisa budget harus berupa angka nol atau lebih.');renderProjectBudgetSummary();return;}
+ p.remainingBudget=raw===''?'':Number(raw);
+ if(save())toast('Sisa budget proyek berhasil disimpan.');
 }
 
 function renderDashboard(){
