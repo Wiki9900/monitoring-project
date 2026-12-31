@@ -1113,14 +1113,14 @@ function renderRecentProjectUpdates(){
 
 function renderProjectBudgetSummary(){
  const host=$('atiProjectBudgetTable'),metrics=$('atiProjectBudgetMetrics');if(!host||!metrics)return;
- const projects=(db.projects||[]).slice();
+ // Ringkasan dashboard hanya menampilkan proyek yang belum berstatus Closed.
+ const projects=(db.projects||[]).filter(p=>String(p.status||'').trim().toLowerCase()!=='closed').slice();
  const totalBudget=projects.reduce((sum,p)=>sum+Math.max(0,Number(projectContractValue(p)||0)),0);
  const averageProgress=projects.length?projects.reduce((sum,p)=>sum+Number(pct(p)||0),0)/projects.length:0;
- const activeCount=projects.filter(p=>p.status!=='Closed').length;
- metrics.innerHTML=`<div class="ati-project-budget-metric"><span class="symbol">▦</span><div><b>${projects.length}</b><small>Total Proyek</small></div></div><div class="ati-project-budget-metric"><span class="symbol">◴</span><div><b>${num(averageProgress)}%</b><small>Rata-rata Progres</small></div></div><div class="ati-project-budget-metric"><span class="symbol">▣</span><div><b>${money(totalBudget)}</b><small>Total Budget / Nilai Kontrak</small></div></div>`;
- if(!projects.length){host.innerHTML='<tr><td colspan="5" class="empty">Belum ada proyek. Tambahkan proyek untuk melihat ringkasannya.</td></tr>';return;}
- projects.sort((a,b)=>(a.status==='Closed')-(b.status==='Closed')||String(a.name||'').localeCompare(String(b.name||''),'id'));
- host.innerHTML=projects.map(p=>{const progress=Math.max(0,Math.min(100,Number(pct(p)||0))),status=String(p.status||'Berjalan'),closed=status==='Closed';return `<tr><td><div class="ati-budget-project-name">${esc(p.name||'Tanpa nama')}</div></td><td><span class="ati-budget-customer">${esc(customerName(p))}</span></td><td><div class="ati-budget-progress"><span class="ati-budget-progress-track"><i style="width:${progress}%"></i></span><strong>${num(progress)}%</strong></div></td><td><span class="ati-budget-value">${money(projectContractValue(p))}</span></td><td><span class="ati-budget-status${closed?' closed':''}">${esc(status)}</span></td></tr>`}).join('');
+ metrics.innerHTML=`<div class="ati-project-budget-metric"><span class="symbol">▦</span><div><b>${projects.length}</b><small>Proyek Belum Closed</small></div></div><div class="ati-project-budget-metric"><span class="symbol">◴</span><div><b>${num(averageProgress)}%</b><small>Rata-rata Progres</small></div></div><div class="ati-project-budget-metric"><span class="symbol">▣</span><div><b>${money(totalBudget)}</b><small>Total Budget Proyek Aktif</small></div></div>`;
+ if(!projects.length){host.innerHTML='<tr><td colspan="5" class="empty">Tidak ada proyek berjalan. Semua proyek sudah Closed.</td></tr>';return;}
+ projects.sort((a,b)=>String(a.name||'').localeCompare(String(b.name||''),'id'));
+ host.innerHTML=projects.map(p=>{const progress=Math.max(0,Math.min(100,Number(pct(p)||0))),status=String(p.status||'Berjalan');return `<tr><td><div class="ati-budget-project-name">${esc(p.name||'Tanpa nama')}</div></td><td><span class="ati-budget-customer">${esc(customerName(p))}</span></td><td><div class="ati-budget-progress"><span class="ati-budget-progress-track"><i style="width:${progress}%"></i></span><strong>${num(progress)}%</strong></div></td><td><span class="ati-budget-value">${money(projectContractValue(p))}</span></td><td><span class="ati-budget-status">${esc(status)}</span></td></tr>`}).join('');
 }
 
 function renderDashboard(){
