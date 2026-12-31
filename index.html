@@ -562,6 +562,26 @@ main{padding:23px clamp(18px,2.1vw,34px) 42px!important;min-width:0}
   /* Logo ATI cukup satu kali: matikan pseudo-element lama yang menggandakan teks ATI. */
   #app .sidebar .brand .logo:before { content:none !important; display:none !important; }
 }
+
+/* Ringkasan Proyek: seluruh kolom muat tanpa scroll horizontal. */
+#page-dashboard .ati-project-budget-table-wrap{overflow-x:hidden!important;width:100%;}
+#page-dashboard .ati-project-budget-table{width:100%!important;min-width:0!important;table-layout:fixed!important;font-size:10px!important;}
+#page-dashboard .ati-project-budget-table th{padding:6px 5px!important;font-size:9px!important;white-space:normal!important;line-height:1.2;overflow-wrap:anywhere;}
+#page-dashboard .ati-project-budget-table td{padding:6px 5px!important;font-size:9px!important;overflow-wrap:anywhere;word-break:normal;}
+#page-dashboard .ati-project-budget-table th:nth-child(1),#page-dashboard .ati-project-budget-table td:nth-child(1){width:21%;}
+#page-dashboard .ati-project-budget-table th:nth-child(2),#page-dashboard .ati-project-budget-table td:nth-child(2){width:16%;}
+#page-dashboard .ati-project-budget-table th:nth-child(3),#page-dashboard .ati-project-budget-table td:nth-child(3){width:13%;}
+#page-dashboard .ati-project-budget-table th:nth-child(4),#page-dashboard .ati-project-budget-table td:nth-child(4){width:18%;}
+#page-dashboard .ati-project-budget-table th:nth-child(5),#page-dashboard .ati-project-budget-table td:nth-child(5){width:19%;}
+#page-dashboard .ati-project-budget-table th:nth-child(6),#page-dashboard .ati-project-budget-table td:nth-child(6){width:13%;}
+#page-dashboard .ati-budget-progress{min-width:0!important;gap:3px!important;}
+#page-dashboard .ati-budget-progress-track{min-width:12px!important;height:5px!important;}
+#page-dashboard .ati-budget-progress strong{font-size:9px!important;min-width:25px!important;}
+#page-dashboard .ati-budget-value{white-space:normal!important;overflow-wrap:anywhere;}
+#page-dashboard .ati-budget-remaining-input{width:100%!important;min-width:0!important;padding:5px 4px!important;font-size:9px!important;}
+#page-dashboard .ati-budget-remaining-note{font-size:8px!important;line-height:1.15;}
+#page-dashboard .ati-budget-status{white-space:normal!important;text-align:center;padding:3px 5px!important;font-size:8px!important;}
+@media(max-width:760px){#page-dashboard .ati-project-budget-summary{padding:9px!important}#page-dashboard .ati-project-budget-table th,#page-dashboard .ati-project-budget-table td{padding:5px 3px!important;font-size:8px!important}#page-dashboard .ati-project-budget-table th{font-size:8px!important}#page-dashboard .ati-project-budget-head{gap:6px!important;margin-bottom:8px!important}}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script></head>
 <body data-page="dashboard">
