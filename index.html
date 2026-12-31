@@ -507,6 +507,33 @@ main{padding:23px clamp(18px,2.1vw,34px) 42px!important;min-width:0}
 </style>
 
 <style id="ati-dashboard-header-cleanup">
+/* Ringkasan proyek tambahan di ruang kosong tepat setelah Recent Project Updates. */
+#page-dashboard .ati-project-budget-summary{margin-top:16px;padding:15px 16px 13px;background:#fff;border:1px solid #e3eaf5;border-radius:15px;box-shadow:0 6px 20px #1a3a6209;min-width:0}
+#page-dashboard .ati-project-budget-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+#page-dashboard .ati-project-budget-head h3{margin:2px 0 3px;color:#10294d;font-size:15px;font-weight:800}
+#page-dashboard .ati-project-budget-head p{margin:0;color:#718198;font-size:11px}
+#page-dashboard .ati-budget-kicker{font-size:9px;letter-spacing:.11em;font-weight:800;color:#168b9a}
+#page-dashboard .ati-project-budget-head button{border:0;background:transparent;color:#1678d2;font-family:inherit;font-size:11px;font-weight:600;cursor:pointer;white-space:nowrap}
+#page-dashboard .ati-project-budget-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px;margin-bottom:11px}
+#page-dashboard .ati-project-budget-metric{display:flex;align-items:center;gap:9px;min-width:0;padding:9px 11px;border:1px solid #e8eef6;border-radius:10px;background:#f9fbfe}
+#page-dashboard .ati-project-budget-metric .symbol{display:grid;place-items:center;width:29px;height:29px;flex:0 0 29px;border-radius:9px;background:#eaf3ff;color:#2479c8;font-size:15px}
+#page-dashboard .ati-project-budget-metric b{display:block;color:#173557;font-size:14px;line-height:1.2}
+#page-dashboard .ati-project-budget-metric small{display:block;color:#7b8ba0;font-size:9px;margin-top:2px}
+#page-dashboard .ati-project-budget-table-wrap{overflow:auto;border:1px solid #e4eaf2;border-radius:9px}
+#page-dashboard .ati-project-budget-table{width:100%;border-collapse:collapse;min-width:650px;font-size:11px}
+#page-dashboard .ati-project-budget-table th{padding:8px 10px;text-align:left;background:#f1f5fa;color:#3b506c;font-size:10px;font-weight:800;white-space:nowrap}
+#page-dashboard .ati-project-budget-table td{padding:8px 10px;border-top:1px solid #edf1f6;color:#30445f;vertical-align:middle}
+#page-dashboard .ati-project-budget-table tbody tr:hover{background:#f9fbfe}
+#page-dashboard .ati-budget-project-name{font-weight:750;color:#173557}
+#page-dashboard .ati-budget-customer{color:#667991}
+#page-dashboard .ati-budget-progress{display:flex;align-items:center;gap:8px;min-width:115px}
+#page-dashboard .ati-budget-progress-track{height:7px;flex:1;min-width:55px;background:#e5edf5;border-radius:99px;overflow:hidden}
+#page-dashboard .ati-budget-progress-track i{display:block;height:100%;background:linear-gradient(90deg,#18ad83,#36cda1);border-radius:99px}
+#page-dashboard .ati-budget-progress strong{font-size:10px;color:#274361;min-width:31px}
+#page-dashboard .ati-budget-value{font-weight:750;color:#173557;white-space:nowrap}
+#page-dashboard .ati-budget-status{display:inline-block;padding:4px 8px;border-radius:99px;background:#e9f7ef;color:#16804b;font-size:9px;font-weight:750;white-space:nowrap}
+#page-dashboard .ati-budget-status.closed{background:#eef1f5;color:#64748b}
+@media(max-width:760px){#page-dashboard .ati-project-budget-summary{padding:12px;margin-top:12px}#page-dashboard .ati-project-budget-metrics{gap:6px}#page-dashboard .ati-project-budget-metric{padding:8px;gap:6px}#page-dashboard .ati-project-budget-metric .symbol{display:none}#page-dashboard .ati-project-budget-metric b{font-size:12px}#page-dashboard .ati-project-budget-metric small{font-size:8px}#page-dashboard .ati-project-budget-head h3{font-size:14px}}
 /* Dashboard: hilangkan breadcrumb dan judul di atas banner; pertahankan aksi di kanan. */
 @media screen {
   body[data-page="dashboard"] #app .topbar > div:first-child { display:none !important; }
@@ -565,6 +592,11 @@ main{padding:23px clamp(18px,2.1vw,34px) 42px!important;min-width:0}
    <div id="paymentChart" class="ati-payment-chart"><div class="ati-chart-empty">Belum ada data invoice untuk ditampilkan.</div></div>
    <div class="ati-chart-legend"><span><i class="billed"></i> Tagihan</span><span><i class="paid"></i> Dibayar</span></div>
    <section class="ati-recent-updates" aria-labelledby="atiRecentTitle"><div class="ati-recent-head"><div><span class="ati-recent-kicker">DOKUMENTASI LAPANGAN</span><h3 id="atiRecentTitle">Recent Project Updates</h3><p>Dokumentasi pekerjaan terbaru dari setiap proyek.</p></div><button type="button" onclick="go('reports')">Lihat semua →</button></div><div id="atiRecentList" class="ati-recent-list"><div class="ati-recent-empty">Memuat dokumentasi proyek…</div></div></section>
+   <section class="ati-project-budget-summary" aria-labelledby="atiProjectBudgetTitle">
+    <div class="ati-project-budget-head"><div><span class="ati-budget-kicker">PROJECT OVERVIEW</span><h3 id="atiProjectBudgetTitle">Ringkasan Proyek</h3><p>Pantau progres dan budget / nilai kontrak setiap proyek.</p></div><button type="button" onclick="go('projects')">Lihat semua proyek →</button></div>
+    <div id="atiProjectBudgetMetrics" class="ati-project-budget-metrics"></div>
+    <div class="ati-project-budget-table-wrap"><table class="ati-project-budget-table"><thead><tr><th>Nama Proyek</th><th>Customer</th><th>Progres</th><th>Budget / Nilai Kontrak</th><th>Status</th></tr></thead><tbody id="atiProjectBudgetTable"><tr><td colspan="5" class="empty">Memuat ringkasan proyek…</td></tr></tbody></table></div>
+   </section>
   </section>
     <aside class="ati-dashboard-reminders">
       <div class="ati-side-panel-head"><span class="ati-side-symbol">⚡</span><div><h3>Reminder Penting</h3><p>Pengingat tagihan dan retensi proyek</p></div></div>
@@ -1078,6 +1110,19 @@ function renderRecentProjectUpdates(){
  }).join('');
  groups.forEach(g=>g.photos.filter(ph=>ph.driveFileId).forEach(async ph=>{try{const url=await driveFileBlobUrl(ph.driveFileId);const image=host.querySelector(`[data-ati-recent-photo="${CSS.escape(String(ph.id))}"]`);if(image)image.src=url;}catch(e){const image=host.querySelector(`[data-ati-recent-photo="${CSS.escape(String(ph.id))}"]`);if(image)image.closest('.ati-recent-thumb')?.classList.add('is-unavailable');}}));
 }
+
+function renderProjectBudgetSummary(){
+ const host=$('atiProjectBudgetTable'),metrics=$('atiProjectBudgetMetrics');if(!host||!metrics)return;
+ const projects=(db.projects||[]).slice();
+ const totalBudget=projects.reduce((sum,p)=>sum+Math.max(0,Number(projectContractValue(p)||0)),0);
+ const averageProgress=projects.length?projects.reduce((sum,p)=>sum+Number(pct(p)||0),0)/projects.length:0;
+ const activeCount=projects.filter(p=>p.status!=='Closed').length;
+ metrics.innerHTML=`<div class="ati-project-budget-metric"><span class="symbol">▦</span><div><b>${projects.length}</b><small>Total Proyek</small></div></div><div class="ati-project-budget-metric"><span class="symbol">◴</span><div><b>${num(averageProgress)}%</b><small>Rata-rata Progres</small></div></div><div class="ati-project-budget-metric"><span class="symbol">▣</span><div><b>${money(totalBudget)}</b><small>Total Budget / Nilai Kontrak</small></div></div>`;
+ if(!projects.length){host.innerHTML='<tr><td colspan="5" class="empty">Belum ada proyek. Tambahkan proyek untuk melihat ringkasannya.</td></tr>';return;}
+ projects.sort((a,b)=>(a.status==='Closed')-(b.status==='Closed')||String(a.name||'').localeCompare(String(b.name||''),'id'));
+ host.innerHTML=projects.map(p=>{const progress=Math.max(0,Math.min(100,Number(pct(p)||0))),status=String(p.status||'Berjalan'),closed=status==='Closed';return `<tr><td><div class="ati-budget-project-name">${esc(p.name||'Tanpa nama')}</div></td><td><span class="ati-budget-customer">${esc(customerName(p))}</span></td><td><div class="ati-budget-progress"><span class="ati-budget-progress-track"><i style="width:${progress}%"></i></span><strong>${num(progress)}%</strong></div></td><td><span class="ati-budget-value">${money(projectContractValue(p))}</span></td><td><span class="ati-budget-status${closed?' closed':''}">${esc(status)}</span></td></tr>`}).join('');
+}
+
 function renderDashboard(){
  renderCompanyPrint();renderMetrics();
  const brandHost=document.querySelector('.ati-home-brand');
@@ -1085,7 +1130,7 @@ function renderDashboard(){
  const featured=(db.projects||[]).filter(p=>p.status!=='Closed').sort((a,b)=>pct(b)-pct(a))[0]||(db.projects||[])[0];
  const fp=$('featuredProject');
  if(fp){if(featured){const pimg='';fp.innerHTML=`<div class="ati-project-thumb"><span>ATI PROJECT</span></div><div class="ati-project-info"><b>${esc(featured.name)}</b><small>${esc(customerName(featured))}</small><div class="ati-project-progress"><i style="width:${Math.min(100,pct(featured))}%"></i></div></div><strong>${num(pct(featured))}%</strong><button type="button" aria-label="Detail proyek" onclick="showProject('${featured.id}')">›</button>`}else fp.innerHTML='<div class="empty">Belum ada proyek aktif. Tambahkan proyek pertama Anda.</div>';}
- $('projectProgress').innerHTML=db.projects.map(p=>`<div class="progress-row"><span class="name">${esc(p.name)}</span><span class="pct">${num(pct(p))}%</span><div class="track"><div class="fill" style="width:${Math.min(100,pct(p))}%"></div></div></div>`).join('')||'<div class="empty">Belum ada proyek.</div>';$('dashboardTable').innerHTML=db.projects.filter(p=>p.status!=='Closed').slice(0,6).map(p=>`<tr><td><div class="project-name">${esc(p.name)}</div><div class="muted">${esc(p.pic)}</div></td><td>${esc(p.client)}</td><td><b>${num(pct(p))}%</b><div class="track" style="width:95px;margin-top:7px"><div class="fill" style="width:${Math.min(100,pct(p))}%"></div></div></td><td>${money(projectContractValue(p))}${approvedQuotesForProject(p.id).length?`<div class="muted">${approvedQuotesForProject(p.id).length} PO disetujui</div>`:''}</td><td><span class="status ${statusClass(p.status)}">${esc(p.status)}</span></td></tr>`).join('')||'<tr><td colspan="5" class="empty">Belum ada proyek. Tambahkan proyek pertama Anda.</td></tr>';renderInvoiceReminders();checkInvoiceReminderNotifications();renderRetentionReminders();renderClosedProjects();checkRetentionNotifications();renderRecentProjectUpdates()}
+ $('projectProgress').innerHTML=db.projects.map(p=>`<div class="progress-row"><span class="name">${esc(p.name)}</span><span class="pct">${num(pct(p))}%</span><div class="track"><div class="fill" style="width:${Math.min(100,pct(p))}%"></div></div></div>`).join('')||'<div class="empty">Belum ada proyek.</div>';$('dashboardTable').innerHTML=db.projects.filter(p=>p.status!=='Closed').slice(0,6).map(p=>`<tr><td><div class="project-name">${esc(p.name)}</div><div class="muted">${esc(p.pic)}</div></td><td>${esc(p.client)}</td><td><b>${num(pct(p))}%</b><div class="track" style="width:95px;margin-top:7px"><div class="fill" style="width:${Math.min(100,pct(p))}%"></div></div></td><td>${money(projectContractValue(p))}${approvedQuotesForProject(p.id).length?`<div class="muted">${approvedQuotesForProject(p.id).length} PO disetujui</div>`:''}</td><td><span class="status ${statusClass(p.status)}">${esc(p.status)}</span></td></tr>`).join('')||'<tr><td colspan="5" class="empty">Belum ada proyek. Tambahkan proyek pertama Anda.</td></tr>';renderInvoiceReminders();checkInvoiceReminderNotifications();renderRetentionReminders();renderClosedProjects();checkRetentionNotifications();renderRecentProjectUpdates();renderProjectBudgetSummary()}
 function renderProjects(){let q=($('projectSearch')?.value||'').toLowerCase();$('projectsTable').innerHTML=(db.projects||[]).filter(p=>(p.name+' '+p.client+' '+p.pic).toLowerCase().includes(q)).map(p=>`<tr><td><div class="project-name">${esc(p.name)}</div><div class="muted">${esc(p.status)}${projectCloseInfo(p)?' · BAST '+formatDateID(projectCloseInfo(p).closedDate):''}</div></td><td>${esc(p.pic)}</td><td>${esc(p.client)}</td><td>${esc(projectPONumbers(p))}${approvedQuotesForProject(p.id).length?`<div class="muted">${approvedQuotesForProject(p.id).length} PO disetujui</div>`:''}</td><td>${money(projectContractValue(p))}</td><td>${num(pct(p))}%</td><td>${esc(p.period||`${p.start} – ${p.end}`)}</td><td><div class="table-actions"><button class="btn light small" onclick="editProject('${p.id}')">Edit</button><button class="btn light small" onclick="showProject('${p.id}')">Detail</button><button class="btn danger small" onclick="deleteProject('${p.id}')">Hapus</button></div></td></tr>`).join('')||'<tr><td colspan="8" class="empty">Belum ada data proyek.</td></tr>'}
 function quoteTotals(q){let rows=q.items||[];let material=rows.reduce((s,i)=>s+Number(i.qty||0)*(q.format==='manufacturing'?(i.type==='material'?Number(i.rate||0):0):Number(i.material||0)),0),labor=rows.reduce((s,i)=>s+Number(i.qty||0)*(q.format==='manufacturing'?(i.type==='labor'?Number(i.rate||0):0):Number(i.labor||0)),0),subtotal=material+labor,discount=Math.max(0,Math.min(100,Number(q.discount||0)));return {material,labor,subtotal,discountValue:subtotal*discount/100,total:subtotal*(1-discount/100)}}
 function renderQuotes(){let sel=$('quoteProject');if(!sel||!$('quotesTable'))return;let pid=sel.value||'all';$('quotesTable').innerHTML=(db.quotes||[]).filter(q=>pid==='all'||q.projectId===pid).map(q=>{let t=quoteTotals(q);return `<tr><td><b>${esc(q.number)}</b></td><td>${esc(project(q.projectId)?.name||q.projectName||'—')}${q.sourceTamkurId?`<div class="muted">Sumber: TAMKUR ${esc(q.sourceTamkurId)}</div>`:''}</td><td>${esc(q.date||'')}</td><td>${esc(q.version||'Awal')}</td><td>${money(t.material)}</td><td>${money(t.labor)}</td><td><b>${money(t.total)}</b></td><td><span class="status ${statusClass(q.status)}">${esc(q.status)}</span></td><td><div class="table-actions"><button class="btn light small" onclick="openQuoteModal('${q.id}')">Edit</button><button class="btn light small" onclick="openQuoteModal(null,'${q.id}')">Buat Negosiasi</button><button class="btn light small" onclick="printQuote('${q.id}')">Cetak</button>${q.status==='Disetujui'&&q.sourceTamkurId?`<button class="btn small" onclick="createInvoiceFromTamkurQuote('${q.id}')">＋ Buat Invoice TAMKUR</button>`:''}${q.status!=='Disetujui'?`<button class="btn light small" onclick="quoteStatus('${q.id}')">Status</button>`:''}<button class="btn light small" ${q.status!=='Disetujui'?'disabled title="Harga harus disetujui terlebih dahulu"':''} onclick="applyQuote('${q.id}')">${q.status==='Disetujui'?'Terapkan ke Progres':'Belum Disetujui'}</button><button class="btn danger small" onclick="deleteQuote('${q.id}')">Hapus</button></div></td></tr>`}).join('')||'<tr><td colspan="9" class="empty">Belum ada penawaran. Klik Penawaran Baru untuk memulai.</td></tr>'}
