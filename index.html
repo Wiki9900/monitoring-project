@@ -609,7 +609,37 @@ main{padding:23px clamp(18px,2.1vw,34px) 42px!important;min-width:0}
  #page-dashboard .ati-budget-status{font-size:7px!important;padding:3px 3px!important;}
 }
 </style>
-<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script></head>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<style id="ati-dashboard-five-cards-final">
+/* Dashboard utama: tepat lima kartu merata memenuhi lebar konten desktop. */
+@media screen and (min-width: 1151px) {
+  body[data-page="dashboard"] #page-dashboard #metrics.ati-dashboard-metrics {
+    display: grid !important;
+    grid-template-columns: repeat(5, minmax(0, 1fr)) !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    gap: 14px !important;
+  }
+  body[data-page="dashboard"] #page-dashboard #metrics.ati-dashboard-metrics > .ati-kpi {
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: none !important;
+    box-sizing: border-box !important;
+  }
+  body[data-page="dashboard"] #page-dashboard #metrics.ati-dashboard-metrics > .ati-kpi .metric-value {
+    display: block !important;
+    white-space: nowrap !important;
+    overflow: hidden !important;
+    text-overflow: clip !important;
+    overflow-wrap: normal !important;
+    word-break: normal !important;
+    font-size: clamp(13px, 1.15vw, 18px) !important;
+    letter-spacing: -0.55px !important;
+  }
+}
+</style>
+</head>
 <body data-page="dashboard">
 <div id="supervisorPortal" hidden class="spv-app">
  <style>
@@ -1150,7 +1180,29 @@ function renderMetrics(){
   ['Proyek Aktif',String(activeProjects)+' Proyek',activeProjects+' proyek belum ditutup','▥','orange'],
   ['Sisa PO Belum Ditagih',money(unbilledPOValue),'Akumulasi nilai PO yang belum ditagih','◴','green']
  ];
- $('metrics').innerHTML=arr.map((a,i)=>`<div class="metric ati-kpi ati-kpi-${a[4]}" ${i===1?'data-invoice-status=\"unpaid\" role=\"button\" tabindex=\"0\" title=\"Klik untuk melihat invoice belum lunas\"':i===2?'data-invoice-status=\"paid\" role=\"button\" tabindex=\"0\" title=\"Klik untuk melihat invoice lunas\"':i===4?'data-po-status=\"unbilled\" role=\"button\" tabindex=\"0\" title=\"Klik untuk melihat rincian sisa PO yang belum ditagih\"':''}><div class="metric-top"><span>${a[0]}</span><span class="metric-icon">${a[3]}</span></div><div class="metric-value">${a[1]}</div><div class="metric-note">${a[2]}${i===1||i===2||i===4?' · Klik untuk detail':' '}</div></div>`).join('');
+ const metricsEl=$('metrics');
+ metricsEl.innerHTML=arr.map((a,i)=>`<div class="metric ati-kpi ati-kpi-${a[4]}" ${i===1?'data-invoice-status=\"unpaid\" role=\"button\" tabindex=\"0\" title=\"Klik untuk melihat invoice belum lunas\"':i===2?'data-invoice-status=\"paid\" role=\"button\" tabindex=\"0\" title=\"Klik untuk melihat invoice lunas\"':i===4?'data-po-status=\"unbilled\" role=\"button\" tabindex=\"0\" title=\"Klik untuk melihat rincian sisa PO yang belum ditagih\"':''}><div class="metric-top"><span>${a[0]}</span><span class="metric-icon">${a[3]}</span></div><div class="metric-value">${a[1]}</div><div class="metric-note">${a[2]}${i===1||i===2||i===4?' · Klik untuk detail':' '}</div></div>`).join('');
+ // Apply the five-column layout directly after rendering so older dashboard grid rules cannot override it.
+ metricsEl.style.setProperty('display','grid','important');
+ metricsEl.style.setProperty('grid-template-columns','repeat(5,minmax(0,1fr))','important');
+ metricsEl.style.setProperty('width','100%','important');
+ metricsEl.style.setProperty('max-width','none','important');
+ metricsEl.style.setProperty('gap','12px','important');
+ metricsEl.querySelectorAll('.ati-kpi').forEach(card=>{
+   card.style.setProperty('min-width','0','important');
+   card.style.setProperty('width','100%','important');
+   card.style.setProperty('box-sizing','border-box','important');
+ });
+ metricsEl.querySelectorAll('.metric-value').forEach(value=>{
+   value.style.setProperty('display','block','important');
+   value.style.setProperty('white-space','nowrap','important');
+   value.style.setProperty('overflow','visible','important');
+   value.style.setProperty('text-overflow','clip','important');
+   value.style.setProperty('word-break','normal','important');
+   value.style.setProperty('overflow-wrap','normal','important');
+   value.style.setProperty('font-size','clamp(10px,1.05vw,16px)','important');
+   value.style.setProperty('letter-spacing','-0.45px','important');
+ });
  renderPaymentChart(6);
 }
 function renderPaymentChart(range=6){
