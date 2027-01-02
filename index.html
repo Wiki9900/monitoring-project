@@ -986,6 +986,32 @@ function printRFI(id){let r=rfiRecords.find(x=>x.id===id);if(!r)return;let p=pro
   svg, svg * { stroke:#666 !important; fill:#888 !important; }
   img, picture, video, canvas { filter:none !important; }
 }
+/* Final dashboard KPI layout: exactly five equal cards across the full available row */
+#page-dashboard .ati-dashboard-metrics{
+  display:grid!important;
+  grid-template-columns:repeat(5,minmax(0,1fr))!important;
+  width:100%!important;
+  max-width:none!important;
+  gap:12px!important;
+}
+#page-dashboard .ati-dashboard-metrics .ati-kpi{min-width:0!important;width:100%!important;}
+#page-dashboard .ati-dashboard-metrics .metric-value{
+  display:block!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  overflow-wrap:normal!important;
+  word-break:normal!important;
+  text-overflow:clip!important;
+  font-size:clamp(12px,1.05vw,16px)!important;
+  letter-spacing:-.35px!important;
+}
+@media(max-width:1150px){
+  #page-dashboard .ati-dashboard-metrics{grid-template-columns:repeat(3,minmax(0,1fr))!important;}
+}
+@media(max-width:700px){
+  #page-dashboard .ati-dashboard-metrics{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important;}
+  #page-dashboard .ati-dashboard-metrics .metric-value{font-size:12px!important;}
+}
 </style></head><body>
 <div class="head">${db.company?.logo?`<img src="${db.company.logo}">`:''}<div><b>${esc(db.company?.shortName||'ATI')}</b><br><b>${esc(db.company?.name||'PT. ARKA TEKNOLOGI INDONESIA')}</b><br><span class="muted">${esc(db.company?.address||'')}</span></div></div><h1>REQUEST FOR INFORMATION (RFI)</h1><table><tr><th>Nomor RFI</th><td>${esc(r.number)}</td><th>Tanggal</th><td>${esc(r.date)}</td></tr><tr><th>Proyek</th><td>${esc(p.name||'')}</td><th>Kontrak / PO</th><td>${esc(p.poNumber||'')}</td></tr><tr><th>Lokasi proyek</th><td>${esc(p.location||'')}</td><th>Jawaban dibutuhkan</th><td>${esc(r.due)}</td></tr><tr><th>Dari</th><td>${esc(r.from)}</td><th>Kepada</th><td>${esc(r.to)}</td></tr><tr><th>Disiplin</th><td>${esc(r.discipline)}</td><th>Prioritas</th><td>${esc(r.priority)}</td></tr><tr><th>Referensi gambar / revisi</th><td>${esc(r.drawing)}</td><th>Spesifikasi</th><td>${esc(r.spec)}</td></tr><tr><th>Lokasi / area</th><td colspan="3">${esc(r.location)}</td></tr><tr><th>Perihal</th><td colspan="3">${esc(r.subject)}</td></tr><tr><th>Kondisi / dokumen terkait</th><td colspan="3" style="height:55px;white-space:pre-wrap">${esc(r.condition)}</td></tr><tr><th>Pertanyaan / klarifikasi</th><td colspan="3" style="height:90px;white-space:pre-wrap">${esc(r.question)}</td></tr><tr><th>Usulan solusi</th><td colspan="3" style="height:55px;white-space:pre-wrap">${esc(r.solution)}</td></tr><tr><th>Dampak biaya</th><td>${esc(r.costImpact)}</td><th>Dampak waktu</th><td>${esc(r.timeImpact)}</td></tr><tr><th>Lampiran</th><td colspan="3">${esc(r.attachments)}</td></tr><tr><th>Jawaban resmi</th><td colspan="3" style="height:100px;white-space:pre-wrap">${esc(r.response)}</td></tr><tr><th>Dijawab oleh / tanggal</th><td colspan="3">${esc(r.respondedBy)} / ${esc(r.responseDate)}</td></tr><tr><th>Status</th><td>${esc(r.status)}</td><th>Tindak lanjut</th><td>${esc(r.note)}</td></tr></table><p class="muted">RFI merupakan permintaan klarifikasi. Perubahan lingkup, biaya, atau waktu harus dikonfirmasi melalui mekanisme instruksi/perubahan kontrak yang berlaku.</p><script>window.onload=()=>window.print()<\/script></body></html>`);w.document.close()}
 function printRFIRegister(){let rows=rfiRecords.map(r=>`<tr><td>${esc(r.number)}</td><td>${esc(r.date)}</td><td>${esc(project(r.projectId)?.name||'')}</td><td>${esc(r.discipline)}</td><td>${esc(r.subject)}</td><td>${esc(r.to)}</td><td>${esc(r.due)}</td><td>${esc(r.status)}</td></tr>`).join('');let w=window.open('','_blank');w.document.write(`<html><head><title>Register RFI</title><style>body{font:11px Arial;margin:15mm}table{border-collapse:collapse;width:100%}th,td{border:1px solid #555;padding:6px}th{background:#e8eef2!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}h2{text-align:center}@page{size:A4 landscape;margin:10mm}
