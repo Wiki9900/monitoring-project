@@ -302,6 +302,60 @@ main{min-width:0;padding:27px clamp(16px,3vw,38px) 44px}
 #page-progress .progress-detail-table td:last-child{white-space:nowrap;text-align:center}
 #page-progress .progress-detail-table td:last-child .btn.small{padding:6px 7px;font-size:10px;margin:1px 0}
 @media(max-width:720px){#page-progress .progress-detail-table th{font-size:8px;padding:7px 3px}#page-progress .progress-detail-table td{font-size:9px;padding:7px 3px}#page-progress .progress-detail-table td:last-child .btn.small{padding:5px 6px;font-size:9px}}
+
+/* Penawaran: tampilkan seluruh kolom dalam lebar layar tanpa scroll horizontal */
+#page-planning .table-wrap{
+  width:100%;
+  overflow-x:hidden!important;
+}
+#page-planning .table-wrap>table{
+  width:100%;
+  min-width:0!important;
+  table-layout:fixed;
+  white-space:normal;
+  font-size:10px;
+}
+#page-planning .table-wrap th,
+#page-planning .table-wrap td{
+  padding:8px 6px;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  word-break:normal;
+  vertical-align:middle;
+}
+#page-planning .table-wrap th{
+  font-size:8.5px;
+  letter-spacing:.1px;
+  line-height:1.35;
+}
+#page-planning .table-wrap th:nth-child(1){width:12%}
+#page-planning .table-wrap th:nth-child(2){width:16%}
+#page-planning .table-wrap th:nth-child(3){width:8%}
+#page-planning .table-wrap th:nth-child(4){width:6%}
+#page-planning .table-wrap th:nth-child(5){width:11%}
+#page-planning .table-wrap th:nth-child(6){width:10%}
+#page-planning .table-wrap th:nth-child(7){width:12%}
+#page-planning .table-wrap th:nth-child(8){width:8%}
+#page-planning .table-wrap th:nth-child(9){width:17%}
+#page-planning .table-actions{
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px;
+  min-width:0;
+}
+#page-planning .table-actions .btn{
+  padding:5px 6px;
+  font-size:9px;
+  line-height:1.2;
+  white-space:normal;
+  min-width:0;
+}
+@media(max-width:900px){
+  #page-planning .table-wrap th,
+  #page-planning .table-wrap td{padding:6px 4px;font-size:9px}
+  #page-planning .table-actions .btn{font-size:8px;padding:4px 5px}
+}
+
 </style>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <style id="atasan-readonly-style">
