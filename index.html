@@ -1122,10 +1122,9 @@ function renderMetrics(){
   ['Invoice Belum Dibayar',money(unpaid),'Sisa tagihan yang belum dibayar','◷','green'],
   ['Invoice Sudah Dibayar',money(paid),'Total pembayaran yang tercatat','✓','violet'],
   ['Proyek Aktif',String(activeProjects)+' Proyek',activeProjects+' proyek belum ditutup','▥','orange'],
-  ['PO Belum Ditagih',String(poRemainders.length)+' PO','PO yang masih memiliki sisa nilai belum ditagih','▧','blue'],
   ['Sisa PO Belum Ditagih',money(unbilledPOValue),'Akumulasi nilai PO yang belum ditagih','◴','green']
  ];
- $('metrics').innerHTML=arr.map((a,i)=>`<div class="metric ati-kpi ati-kpi-${a[4]}" ${i===1?'data-invoice-status=\"unpaid\" role=\"button\" tabindex=\"0\" title=\"Klik untuk melihat invoice belum lunas\"':i===2?'data-invoice-status=\"paid\" role=\"button\" tabindex=\"0\" title=\"Klik untuk melihat invoice lunas\"':i>=4?'data-po-status=\"unbilled\" role=\"button\" tabindex=\"0\" title=\"Klik untuk melihat PO yang belum ditagih\"':''}><div class="metric-top"><span>${a[0]}</span><span class="metric-icon">${a[3]}</span></div><div class="metric-value">${a[1]}</div><div class="metric-note">${a[2]}${i===1||i===2||i>=4?' · Klik untuk detail':''}</div></div>`).join('');
+ $('metrics').innerHTML=arr.map((a,i)=>`<div class="metric ati-kpi ati-kpi-${a[4]}" ${i===1?'data-invoice-status=\"unpaid\" role=\"button\" tabindex=\"0\" title=\"Klik untuk melihat invoice belum lunas\"':i===2?'data-invoice-status=\"paid\" role=\"button\" tabindex=\"0\" title=\"Klik untuk melihat invoice lunas\"':i===4?'data-po-status=\"unbilled\" role=\"button\" tabindex=\"0\" title=\"Klik untuk melihat rincian sisa PO yang belum ditagih\"':''}><div class="metric-top"><span>${a[0]}</span><span class="metric-icon">${a[3]}</span></div><div class="metric-value">${a[1]}</div><div class="metric-note">${a[2]}${i===1||i===2||i===4?' · Klik untuk detail':' '}</div></div>`).join('');
  renderPaymentChart(6);
 }
 function renderPaymentChart(range=6){
@@ -1162,7 +1161,7 @@ function openUnbilledPOs(){
  const rows=(db.projects||[]).map(p=>{const invoices=(db.invoices||[]).filter(v=>v.projectId===p.id);const billed=invoices.reduce((sum,v)=>sum+invoiceCalc(v).total,0);const contract=projectContractValue(p);return {p,contract,billed,remaining:Math.max(0,contract-billed)}}).filter(x=>x.remaining>0.5).sort((a,b)=>b.remaining-a.remaining);
  const total=rows.reduce((sum,x)=>sum+x.remaining,0),sumContract=rows.reduce((sum,x)=>sum+x.contract,0),sumBilled=rows.reduce((sum,x)=>sum+x.billed,0);
  const body=rows.length?`<div class="payment-month-summary"><div><small>Jumlah PO</small><b>${rows.length} PO</b></div><div><small>Total nilai PO</small><b>${money(sumContract)}</b></div><div><small>Sudah ditagih</small><b>${money(sumBilled)}</b></div><div><small>Sisa belum ditagih</small><b>${money(total)}</b></div></div><div class="table-wrap" style="overflow-x:auto"><table class="payment-month-table"><thead><tr><th>Customer</th><th>Proyek / PO</th><th>Nilai PO</th><th>Sudah Ditagih</th><th>Sisa Belum Ditagih</th><th>Status</th></tr></thead><tbody>${rows.map(({p,contract,billed,remaining})=>`<tr><td>${esc(customerName(p))}</td><td><b>${esc(projectPONumbers(p)||p.poNumber||p.contractNo||'PO belum diisi')}</b><div class="muted">${esc(p.name)}</div></td><td>${money(contract)}</td><td>${money(billed)}</td><td><b>${money(remaining)}</b></td><td><span class="status late">Belum ditagih / sebagian</span></td></tr>`).join('')}</tbody></table></div>`:`<div class="empty">Semua PO sudah tertagih penuh. Tidak ada sisa PO yang belum ditagih.</div>`;
- openModal('PO Belum Ditagih',body);
+ openModal('Sisa PO Belum Ditagih',body);
 }
 
 function moneyShort(v){v=Number(v)||0;if(v>=1e9)return (v/1e9).toFixed(1)+' M';if(v>=1e6)return (v/1e6).toFixed(0)+' jt';if(v>=1e3)return (v/1e3).toFixed(0)+' rb';return String(Math.round(v))}
