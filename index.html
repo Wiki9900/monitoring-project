@@ -639,6 +639,63 @@ main{padding:23px clamp(18px,2.1vw,34px) 42px!important;min-width:0}
   }
 }
 </style>
+
+<style id="ati-fit-project-list-and-budget">
+/* Data Proyek: semua kolom tetap terbaca dalam lebar layar, tanpa scroll horizontal. */
+#page-projects .table-wrap{overflow-x:hidden!important;width:100%}
+#page-projects .table-wrap>table{width:100%;min-width:0!important;table-layout:fixed;font-size:10px}
+#page-projects .table-wrap th,
+#page-projects .table-wrap td{padding:8px 7px;white-space:normal;overflow-wrap:anywhere;vertical-align:middle}
+#page-projects .table-wrap th{font-size:9px;letter-spacing:.15px}
+#page-projects .table-wrap th:nth-child(1){width:18%}
+#page-projects .table-wrap th:nth-child(2){width:9%}
+#page-projects .table-wrap th:nth-child(3){width:12%}
+#page-projects .table-wrap th:nth-child(4){width:12%}
+#page-projects .table-wrap th:nth-child(5){width:13%}
+#page-projects .table-wrap th:nth-child(6){width:8%}
+#page-projects .table-wrap th:nth-child(7){width:12%}
+#page-projects .table-wrap th:nth-child(8){width:16%}
+#page-projects .table-actions{display:flex;flex-wrap:wrap;gap:4px}
+#page-projects .table-actions .btn{padding:6px 7px;font-size:9px;line-height:1.15}
+#page-projects .project-name{overflow-wrap:anywhere}
+#page-projects .muted{overflow-wrap:anywhere}
+#page-dashboard .ati-project-budget-table-wrap{overflow-x:hidden!important}
+#page-dashboard .ati-project-budget-table{width:100%;min-width:0!important;table-layout:fixed;font-size:10px}
+#page-dashboard .ati-project-budget-table th,
+#page-dashboard .ati-project-budget-table td{padding:8px 7px;white-space:normal;overflow-wrap:anywhere}
+#page-dashboard .ati-project-budget-table th:nth-child(1){width:25%}
+#page-dashboard .ati-project-budget-table th:nth-child(2){width:19%}
+#page-dashboard .ati-project-budget-table th:nth-child(3){width:21%}
+#page-dashboard .ati-project-budget-table th:nth-child(4){width:20%}
+#page-dashboard .ati-project-budget-table th:nth-child(5){width:15%}
+#page-dashboard .ati-budget-progress{min-width:0;gap:5px}
+#page-dashboard .ati-budget-progress-track{min-width:20px}
+#page-dashboard .ati-budget-remaining-input{width:100%;min-width:0;font-size:10px;padding:6px}
+#page-dashboard .ati-budget-remaining-note{font-size:8px}
+@media(max-width:760px){
+ #page-projects .table-wrap>table{font-size:9px}
+ #page-projects .table-wrap th,#page-projects .table-wrap td{padding:6px 4px}
+ #page-projects .table-wrap th:nth-child(2),
+ #page-projects .table-wrap td:nth-child(2),
+ #page-projects .table-wrap th:nth-child(7),
+ #page-projects .table-wrap td:nth-child(7){display:none}
+ #page-projects .table-wrap th:nth-child(1){width:24%}
+ #page-projects .table-wrap th:nth-child(3){width:15%}
+ #page-projects .table-wrap th:nth-child(4){width:15%}
+ #page-projects .table-wrap th:nth-child(5){width:17%}
+ #page-projects .table-wrap th:nth-child(6){width:9%}
+ #page-projects .table-wrap th:nth-child(8){width:20%}
+ #page-projects .table-actions .btn{padding:5px 4px;font-size:8px}
+ #page-dashboard .ati-project-budget-table{font-size:9px}
+ #page-dashboard .ati-project-budget-table th,#page-dashboard .ati-project-budget-table td{padding:6px 4px}
+ #page-dashboard .ati-project-budget-table th:nth-child(1){width:27%}
+ #page-dashboard .ati-project-budget-table th:nth-child(2){width:18%}
+ #page-dashboard .ati-project-budget-table th:nth-child(3){width:21%}
+ #page-dashboard .ati-project-budget-table th:nth-child(4){width:19%}
+ #page-dashboard .ati-project-budget-table th:nth-child(5){width:15%}
+}
+</style>
+
 </head>
 <body data-page="dashboard">
 <div id="supervisorPortal" hidden class="spv-app">
@@ -1660,7 +1717,7 @@ function openInvoiceModal(id=null,requestedProjectId=null){
  const baseHistory=baseProject?invoiceProjectHistory(baseProject.id,id):{billed:0,paid:0,outstanding:0};
  const baseRemaining=Math.max(0,contractValue-baseHistory.billed);
  if(!existing&&baseProject&&baseRemaining<=0){toast('Nilai PO ini sudah seluruhnya pernah ditagihkan. Tidak bisa membuat invoice ganda.');return}
- let v=existing?{...existing}:{number:nextAtiTransactionNumber('INV',q.projectId),projectId:initialProjectId,date:todayISO(),dpp:'',progressPercent:contractValue>0?baseHistory.billed/contractValue*100:0,poValue:contractValue,vat:'none',withholding:'pph23',pphBase:0,retention:5,retentionBaseMode:'invoice',paid:0,due:'',termDays:'',note:''};
+ let v=existing?{...existing}:{number:nextAtiTransactionNumber('INV',initialProjectId),projectId:initialProjectId,date:todayISO(),dpp:'',progressPercent:contractValue>0?baseHistory.billed/contractValue*100:0,poValue:contractValue,vat:'none',withholding:'pph23',pphBase:0,retention:5,retentionBaseMode:'invoice',paid:0,due:'',termDays:'',note:''};
  const poForInvoice=project(v.projectId)?projectContractValue(project(v.projectId)):Number(v.poValue||0);
  if(v.progressPercent===undefined||v.progressPercent===null){v.progressPercent=poForInvoice>0?Number(v.dpp||0)/poForInvoice*100:0;}
  const initialTerm=invoiceTermDays(v)??'';editingId=id;modalKind='invoice';
