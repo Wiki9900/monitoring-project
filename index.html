@@ -2066,6 +2066,21 @@ function printDocument(id){
   svg, svg * { stroke:#666 !important; fill:#888 !important; }
   img, picture, video, canvas { filter:none !important; }
 }
+
+/* Dashboard KPI: gunakan seluruh lebar untuk lima kartu dan jaga nilai tetap satu baris */
+@media (min-width: 1151px){
+  #page-dashboard .ati-dashboard-metrics{
+    grid-template-columns:repeat(5,minmax(0,1fr))!important;
+    gap:12px!important;
+    width:100%;
+  }
+  #page-dashboard .ati-dashboard-metrics .ati-kpi{min-width:0!important;padding:14px 13px!important;}
+  #page-dashboard .ati-dashboard-metrics .metric-value{
+    white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;
+    overflow-wrap:normal!important;word-break:normal!important;
+    font-size:clamp(14px,1.25vw,20px)!important;letter-spacing:-.45px!important;
+  }
+}
 </style></head><body>
  <div class="toolbar"><button type="button" onclick="window.print()">Cetak / Simpan sebagai PDF</button></div>
  <main class="ba-form">
