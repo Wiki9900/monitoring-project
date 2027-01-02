@@ -1396,7 +1396,7 @@ function renderRecentProjectUpdates(){
  const host=$('atiRecentList');if(!host)return;
  const rows=(db.photos||[]).filter(x=>x&&x.projectId).slice().sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
  const groups=[],seen=new Set();
- rows.forEach(photo=>{if(!seen.has(photo.projectId)&&groups.length<4){seen.add(photo.projectId);groups.push({projectId:photo.projectId,photos:rows.filter(x=>x.projectId===photo.projectId).slice(0,5)});}});
+ rows.forEach(photo=>{if(!seen.has(photo.projectId)&&groups.length<7){seen.add(photo.projectId);groups.push({projectId:photo.projectId,photos:rows.filter(x=>x.projectId===photo.projectId).slice(0,5)});}});
  if(!groups.length){host.innerHTML='<div class="ati-recent-empty">Belum ada dokumentasi proyek. Foto yang diunggah melalui menu Laporan Proyek akan tampil di sini.</div>';return;}
  host.innerHTML=groups.map(g=>{
   const p=project(g.projectId),latest=g.photos[0],name=p?.name||'Proyek',note=latest.note||latest.area||'Dokumentasi pekerjaan diperbarui',date=latest.date?formatDateID(latest.date):'Tanggal tidak tersedia';
